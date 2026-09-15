@@ -18,7 +18,7 @@ export default function Hero() {
           >
             <span className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-1.5 text-sm font-medium text-primary">
               <span className="h-2 w-2 rounded-full bg-accent" />
-              Neueröffnung in Simmering · Wien 1110
+              Neueröffnung, Simmeringer Hauptstraße 56/6 · Wien 1110
             </span>
             <h1 className="mt-6 font-display text-5xl leading-[1.05] tracking-tight text-foreground sm:text-6xl md:text-7xl">
               Ein Zuhause für deine&nbsp;<span className="text-primary">Praxis</span>.

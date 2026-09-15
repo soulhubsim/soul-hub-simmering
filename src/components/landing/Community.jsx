@@ -22,7 +22,7 @@ export default function Community() {
             <h2 className="mt-3 font-display text-4xl leading-tight tracking-tight md:text-5xl text-balance">
               Mehr als ein Raum – ein Netzwerk.
             </h2>
-            <p className="mt-5 text-lg leading-relaxed text-muted-foreground">Soul Hub soll der Ort werden, an dem sich Therapeut:innen und Berater:innen aus Simmering und Wien treffen: bei offenen Austausch-Abenden, gemeinsamen Fortbildungen oder einfach beim Kaffee in der Küche. 
+            <p className="mt-5 text-lg leading-relaxed text-muted-foreground">Soul Hub soll der Ort werden, an dem sich Therapeut:innen und Berater:innen aus Wien und der Simmeringer Hauptstraße 56/6 treffen: bei offenen Austausch-Abenden, gemeinsamen Fortbildungen oder einfach beim Kaffee in der Küche. 
 Synergien entstehen dort, wo man sich kennt – genau dafür ist hier Platz.
 
 

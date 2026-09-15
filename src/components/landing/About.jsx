@@ -38,7 +38,7 @@ export default function About() {
             Mehr als ein Raum – ein Ort zum Ankommen.
           </h2>
           <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
-            In Simmering öffnet bald ein Ort für alle, die beruflich mit
+            An der Simmeringer Hauptstraße 56/6 öffnet bald ein Ort für alle, die beruflich mit
             Menschen arbeiten: helle, ruhige Räume für Einzelsitzungen und
             Beratungen, eine Küche zum Austauschen, eine Terrasse zum
             Durchatmen zwischen zwei Terminen – und eine Gemeinschaft aus

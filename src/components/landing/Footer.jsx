@@ -9,7 +9,7 @@ export default function Footer() {
             Soul Hub<span className="text-primary">.</span>
           </div>
           <p className="mt-2 text-sm text-muted-foreground">
-            Praxis- & Beratungshub in Simmering – ruhig, professionell, verbunden.
+            Praxis- & Beratungshub, Simmeringer Hauptstraße 56/6 – ruhig, professionell, verbunden.
           </p>
         </div>
 
@@ -25,7 +25,7 @@ export default function Footer() {
 
         <div className="flex flex-col gap-2 text-sm text-muted-foreground md:items-end">
           <div className="flex items-center gap-2">
-            <MapPin className="h-4 w-4 text-primary" /> Simmering · 1110 Wien
+            <MapPin className="h-4 w-4 text-primary" /> Simmeringer Hauptstraße 56/6 · 1110 Wien
           </div>
           <div className="flex items-center gap-2">
             <Mail className="h-4 w-4 text-primary" />{" "}

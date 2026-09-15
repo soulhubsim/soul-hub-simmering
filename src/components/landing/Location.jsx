@@ -21,7 +21,7 @@ export default function Location() {
             <Image
               src={`${BASE}/0a91d8f60_enhanced_image_101433.png`}
               fittingType="fill"
-              alt="Gebäude des Soul Hub in Simmering"
+              alt="Gebäude des Soul Hub, Simmeringer Hauptstraße 56/6"
               className="h-full w-full aspect-[4/3]"
             />
           </motion.div>
@@ -34,7 +34,7 @@ export default function Location() {
           >
             <p className="text-sm font-semibold uppercase tracking-widest text-primary">Standort</p>
             <h2 className="mt-3 font-display text-4xl leading-tight tracking-tight md:text-5xl text-balance">
-              Mitten in Simmering, gut erreichbar.
+              An der Simmeringer Hauptstraße 56/6, gut erreichbar.
             </h2>
             <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
               Der Space liegt im 11. Bezirk – leicht erreichbar für dich und
@@ -46,7 +46,7 @@ export default function Location() {
                 <MapPin className="mt-0.5 h-5 w-5 text-primary" />
                 <div>
                   <div className="font-medium">Adresse</div>
-                  <div className="text-muted-foreground">Simmering · 1110 Wien</div>
+                  <div className="text-muted-foreground">Simmeringer Hauptstraße 56/6 · 1110 Wien</div>
                 </div>
               </div>
               <div className="flex items-start gap-3">
