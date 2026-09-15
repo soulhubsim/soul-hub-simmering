@@ -1,0 +1,47 @@
+{
+  "name": "RoomBooking",
+  "type": "object",
+  "properties": {
+    "room_id": {
+      "type": "string",
+      "title": "Raum ID"
+    },
+    "room_name": {
+      "type": "string",
+      "title": "Raum"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "title": "Datum"
+    },
+    "start_time": {
+      "type": "string",
+      "title": "Start"
+    },
+    "end_time": {
+      "type": "string",
+      "title": "Ende"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "confirmed",
+        "cancelled"
+      ],
+      "default": "confirmed",
+      "title": "Status"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notiz"
+    }
+  },
+  "required": [
+    "room_id",
+    "room_name",
+    "date",
+    "start_time",
+    "end_time"
+  ]
+}

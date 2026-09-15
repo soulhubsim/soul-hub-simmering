@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -44,6 +45,9 @@ export default function Navbar() {
               {l.label}
             </a>
           ))}
+          <Button asChild size="sm" variant="outline" className="rounded-full border-border bg-transparent">
+            <Link to="/buchen">Raum buchen</Link>
+          </Button>
           <Button asChild size="sm" className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90">
             <a href="#kontakt">Jetzt anfragen</a>
           </Button>
@@ -61,6 +65,9 @@ export default function Navbar() {
       {open && (
         <div className="md:hidden border-t border-border bg-background px-5 py-5">
           <div className="flex flex-col gap-4">
+            <Link to="/buchen" onClick={() => setOpen(false)} className="text-base font-semibold text-primary">
+              Raum buchen
+            </Link>
             {LINKS.map((l) => (
               <a
                 key={l.href}
