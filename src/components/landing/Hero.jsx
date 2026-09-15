@@ -10,7 +10,7 @@ export default function Hero() {
   return (
     <section id="start" className="relative overflow-hidden bg-background">
       <div className="mx-auto max-w-7xl px-5 pt-32 pb-20 md:pt-40 md:pb-28">
-        <div className="grid items-center gap-12 md:grid-cols-2">
+        <div className="grid items-start gap-12 md:grid-cols-2">
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
@@ -42,7 +42,7 @@ export default function Hero() {
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.15, ease: "easeOut" }}
-            className="relative"
+            className="relative md:mt-14"
           >
             <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] rounded-tr-[3.5rem] shadow-xl ring-1 ring-border">
               <Image
