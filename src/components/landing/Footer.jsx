@@ -1,4 +1,5 @@
 import { Mail, MapPin } from "lucide-react";
+import { Link } from "react-router-dom";
 
 export default function Footer() {
   return (
@@ -21,6 +22,7 @@ export default function Footer() {
           <a href="#preise" className="hover:text-foreground">Preise</a>
           <a href="#standort" className="hover:text-foreground">Standort</a>
           <a href="#kontakt" className="hover:text-foreground">Kontakt</a>
+          <Link to="/impressum" className="hover:text-foreground">Impressum</Link>
         </div>
 
         <div className="flex flex-col gap-2 text-sm text-muted-foreground md:items-end">

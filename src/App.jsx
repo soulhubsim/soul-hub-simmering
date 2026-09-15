@@ -10,6 +10,7 @@ import ScrollToTop from './components/ScrollToTop';
 import Home from '@/pages/Home';
 import RoomDetail from '@/pages/RoomDetail';
 import Buchen from '@/pages/Buchen';
+import Impressum from '@/pages/Impressum';
 import Login from '@/pages/Login';
 import Register from '@/pages/Register';
 import ForgotPassword from '@/pages/ForgotPassword';
@@ -51,6 +52,7 @@ const AuthenticatedApp = () => {
       <Route path="/" element={<Home />} />
       <Route path="/raum/:id" element={<RoomDetail />} />
       <Route path="/buchen" element={<Buchen />} />
+      <Route path="/impressum" element={<Impressum />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
   );
