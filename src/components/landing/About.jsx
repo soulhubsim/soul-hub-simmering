@@ -1,12 +1,12 @@
 import { motion } from "framer-motion";
-import { Sparkles, HeartHandshake, Leaf, Utensils } from "lucide-react";
+import { Sparkles, HeartHandshake, Leaf } from "lucide-react";
 
 const STATS = [
   { value: "5", label: "Behandlungs- & Beratungsräume" },
   { value: "145 m²", label: "Nutzfläche" },
   { value: "100 m²", label: "Terrasse" },
-  { value: "flexibel", label: "Öffnungszeiten" },
-  { icon: Utensils, label: "Helle Küche zum gemeinsamen Aufenthalt" },
+  { value: "Flexibel", label: "Öffnungszeiten" },
+  { value: "Küche", label: "Helle Küche zum gemeinsamen Aufenthalt" },
   { value: "∞", label: "Kaffee & Tee" },
 ];
 
@@ -70,7 +70,7 @@ export default function About() {
           {STATS.map((s) => (
             <div key={s.label} className="flex flex-col items-center md:items-start">
               <div className="flex h-12 items-center font-display text-4xl font-semibold leading-none text-primary md:h-14 md:text-5xl">
-                {s.icon ? <s.icon className="h-10 w-10 md:h-12 md:w-12" /> : s.value}
+                {s.value}
               </div>
               <div className="mt-3 text-sm font-medium leading-snug text-muted-foreground">{s.label}</div>
             </div>
