@@ -32,7 +32,7 @@ export default function Navbar() {
     >
       <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
         <a href="#start" className="font-display text-2xl font-semibold tracking-tight">
-          Soul Hub<span className="text-primary">.</span>
+          Soul Hub Simmering<span className="text-primary">.</span>
         </a>
 
         <div className="hidden items-center gap-8 md:flex">
