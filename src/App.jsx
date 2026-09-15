@@ -50,9 +50,7 @@ const AuthenticatedApp = () => {
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/" element={<Home />} />
       <Route path="/raum/:id" element={<RoomDetail />} />
-      <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
-        <Route path="/buchen" element={<Buchen />} />
-      </Route>
+      <Route path="/buchen" element={<Buchen />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
   );

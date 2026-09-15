@@ -74,6 +74,7 @@ export default function Buchen() {
   const [success, setSuccess] = useState("");
   const [mine, setMine] = useState([]);
   const [loadingMine, setLoadingMine] = useState(true);
+  const [authChecked, setAuthChecked] = useState(false);
   const formRef = useRef(null);
 
   const room = BOOKABLE.find((r) => r.id === roomId) || BOOKABLE[0];
@@ -115,6 +116,7 @@ export default function Buchen() {
       } catch (e) {}
       if (!alive) return;
       setUser(u);
+      if (alive) setAuthChecked(true);
       try {
         const list = await base44.entities.RoomBooking.filter(
           { created_by_id: u?.id, status: "confirmed" },
@@ -402,20 +404,30 @@ export default function Buchen() {
                 </div>
               )}
 
-              <Button
-                type="submit"
-                size="lg"
-                disabled={submitting || loadingWeek}
-                className="w-full rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 sm:w-auto"
-              >
-                {submitting ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Wird gebucht …
-                  </>
-                ) : (
-                  <>Sprechzimmer buchen</>
-                )}
-              </Button>
+              {!authChecked ? (
+                <Button type="button" size="lg" disabled className="w-full rounded-xl sm:w-auto">
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" /> laden …
+                </Button>
+              ) : !user ? (
+                <Button asChild size="lg" className="w-full rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 sm:w-auto">
+                  <Link to="/login">Einloggen zum Buchen</Link>
+                </Button>
+              ) : (
+                <Button
+                  type="submit"
+                  size="lg"
+                  disabled={submitting || loadingWeek}
+                  className="w-full rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 sm:w-auto"
+                >
+                  {submitting ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Wird gebucht …
+                    </>
+                  ) : (
+                    <>Sprechzimmer buchen</>
+                  )}
+                </Button>
+              )}
             </form>
           </motion.div>
 
@@ -472,7 +484,15 @@ export default function Buchen() {
               <h3 className="flex items-center gap-2 font-display text-lg font-semibold">
                 <Calendar className="h-5 w-5 text-primary" /> Meine Buchungen
               </h3>
-              {loadingMine ? (
+              {!authChecked ? (
+                <div className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
+                  <Loader2 className="h-4 w-4 animate-spin" /> laden …
+                </div>
+              ) : !user ? (
+                <p className="mt-3 text-sm text-muted-foreground">
+                  <Link to="/login" className="font-medium text-primary underline-offset-4 hover:underline">Einloggen</Link>, um deine Buchungen zu sehen.
+                </p>
+              ) : loadingMine ? (
                 <div className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
                   <Loader2 className="h-4 w-4 animate-spin" /> laden …
                 </div>
