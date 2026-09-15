@@ -28,7 +28,8 @@ export default function Footer() {
             <MapPin className="h-4 w-4 text-primary" /> Simmering · 1110 Wien
           </div>
           <div className="flex items-center gap-2">
-            <Mail className="h-4 w-4 text-primary" /> hallo@soulhubsimmering.at
+            <Mail className="h-4 w-4 text-primary" />{" "}
+            <a href="mailto:office@soulhubsimmering.at" className="hover:text-foreground">office@soulhubsimmering.at</a>
           </div>
         </div>
       </div>
