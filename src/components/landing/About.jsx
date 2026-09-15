@@ -68,11 +68,11 @@ export default function About() {
 
         <div className="mt-16 grid grid-cols-2 gap-6 rounded-3xl bg-secondary p-8 md:grid-cols-3 md:p-12">
           {STATS.map((s) => (
-            <div key={s.label} className="text-center md:text-left">
-              <div className="font-display text-4xl font-semibold text-primary md:text-5xl">
-                {s.icon ? <s.icon className="mx-auto h-10 w-10 md:mx-0" /> : s.value}
+            <div key={s.label} className="flex flex-col items-center md:items-start">
+              <div className="flex h-12 items-center font-display text-4xl font-semibold leading-none text-primary md:h-14 md:text-5xl">
+                {s.icon ? <s.icon className="h-10 w-10 md:h-12 md:w-12" /> : s.value}
               </div>
-              <div className="mt-1 text-sm font-medium text-muted-foreground">{s.label}</div>
+              <div className="mt-3 text-sm font-medium leading-snug text-muted-foreground">{s.label}</div>
             </div>
           ))}
         </div>
