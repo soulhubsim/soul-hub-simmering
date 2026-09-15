@@ -71,7 +71,7 @@ export default function BookingCalendar({
 
   return (
     <section className="mt-14">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-col items-center gap-3 text-center">
         <div>
           <p className="text-sm font-semibold uppercase tracking-widest text-primary">
             Verfügbarkeit
@@ -95,7 +95,7 @@ export default function BookingCalendar({
       </div>
 
       {/* Week navigation + day strip */}
-      <div className="mt-6 flex flex-wrap items-center gap-3">
+      <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -158,15 +158,15 @@ export default function BookingCalendar({
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="mt-5 overflow-x-auto rounded-3xl border border-border bg-card p-4 shadow-sm md:p-6"
+        className="mx-auto mt-5 max-w-3xl overflow-x-auto rounded-3xl border border-border bg-card p-4 shadow-sm md:p-5"
       >
-        <div className="min-w-[720px]">
+        <div className="min-w-[640px]">
           {/* header row */}
-          <div className="grid grid-cols-[72px_repeat(5,1fr)] gap-1.5 pb-3">
+          <div className="grid grid-cols-[60px_repeat(5,1fr)] gap-1 pb-2">
             <div />
             {rooms.map((r) => (
               <div key={r.id} className="px-1 text-center">
-                <div className="text-sm font-semibold leading-tight">{r.label}</div>
+                <div className="text-xs font-semibold leading-tight">{r.label}</div>
               </div>
             ))}
           </div>
@@ -175,10 +175,10 @@ export default function BookingCalendar({
           {HOURS.map((h) => (
             <div
               key={h}
-              className="grid grid-cols-[72px_repeat(5,1fr)] gap-1.5 pb-1.5"
+              className="grid grid-cols-[60px_repeat(5,1fr)] gap-1 pb-1"
             >
-              <div className="flex items-start justify-end pr-2 pt-2 text-xs font-medium text-muted-foreground">
-                {String(h).padStart(2, "0")}:00
+              <div className="flex items-center justify-end pr-2 text-xs font-medium text-muted-foreground">
+                {String(h).padStart(2, "0")}
               </div>
               {rooms.map((r) => {
                 const occ = occupied(r.id, h);
@@ -186,7 +186,7 @@ export default function BookingCalendar({
                   return (
                     <div
                       key={r.id}
-                      className="flex h-12 items-center justify-center rounded-xl bg-secondary text-xs font-medium text-secondary-foreground"
+                      className="flex h-9 items-center justify-center rounded-lg bg-secondary text-xs font-medium text-secondary-foreground"
                       title={`${occ.start_time}–${occ.end_time} belegt`}
                     >
                       {occ.start_time}–{occ.end_time}
@@ -198,7 +198,7 @@ export default function BookingCalendar({
                     key={r.id}
                     type="button"
                     onClick={() => onSelectSlot(r.id, h)}
-                    className="h-12 rounded-xl border border-primary/20 bg-primary/5 text-xs font-medium text-primary/70 transition hover:bg-primary/15 hover:text-primary"
+                    className="h-9 rounded-lg border border-primary/20 bg-primary/5 text-xs font-medium text-primary/70 transition hover:bg-primary/15 hover:text-primary"
                   >
                     frei
                   </button>
@@ -208,7 +208,7 @@ export default function BookingCalendar({
           ))}
         </div>
 
-        <p className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
+        <p className="mt-3 flex items-center justify-center gap-2 text-xs text-muted-foreground">
           <Clock className="h-3.5 w-3.5" />
           Tipp: Klicke auf einen freien Slot, um Raum und Uhrzeit im Formular zu übernehmen.
         </p>
