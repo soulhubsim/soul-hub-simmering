@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Image } from "@/components/ui/image";
 import { ROOMS, BASE_PHOTOS } from "@/data/rooms";
+import BookingCalendar from "@/components/booking/BookingCalendar";
 
 const BOOKABLE = ROOMS.filter((r) =>
   ["buero1", "buero2", "buero3", "buero4", "meeting"].includes(r.id)
@@ -49,6 +50,9 @@ export default function Buchen() {
   const [success, setSuccess] = useState("");
   const [mine, setMine] = useState([]);
   const [loadingMine, setLoadingMine] = useState(true);
+  const [dayBookings, setDayBookings] = useState([]);
+  const [loadingDay, setLoadingDay] = useState(false);
+  const formRef = useRef(null);
 
   const room = BOOKABLE.find((r) => r.id === roomId) || BOOKABLE[0];
   const startNum = toNum(start);
@@ -112,6 +116,29 @@ export default function Buchen() {
     };
   }, [roomId, date]);
 
+  // load all-room bookings for the selected day (calendar)
+  useEffect(() => {
+    if (!date) return;
+    let alive = true;
+    setLoadingDay(true);
+    (async () => {
+      try {
+        const list = await base44.entities.RoomBooking.filter(
+          { date, status: "confirmed" },
+          "-created_date",
+          200
+        );
+        if (alive) setDayBookings(list);
+      } catch (e) {
+        if (alive) setDayBookings([]);
+      }
+      if (alive) setLoadingDay(false);
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [date]);
+
   const overlap = busy.some((b) => {
     const bs = toNum((b.start_time || "").slice(0, 2));
     const be = toNum((b.end_time || "").slice(0, 2));
@@ -147,7 +174,7 @@ export default function Buchen() {
       });
       setSuccess("Buchung bestätigt! Wir freuen uns auf dich.");
       setNotes("");
-      const [b, m] = await Promise.all([
+      const [b, m, d] = await Promise.all([
         base44.entities.RoomBooking.filter(
           { room_id: room.id, date, status: "confirmed" },
           "-created_date",
@@ -158,9 +185,15 @@ export default function Buchen() {
           "-date",
           100
         ),
+        base44.entities.RoomBooking.filter(
+          { date, status: "confirmed" },
+          "-created_date",
+          200
+        ),
       ]);
       setBusy(b);
       setMine(m);
+      setDayBookings(d);
     } catch (err) {
       setError("Beim Speichern ist etwas schiefgelaufen. Bitte versuche es erneut.");
     }
@@ -171,6 +204,14 @@ export default function Buchen() {
     try {
       await base44.entities.RoomBooking.update(id, { status: "cancelled" });
       setMine((prev) => prev.filter((b) => b.id !== id));
+      if (date) {
+        const dlist = await base44.entities.RoomBooking.filter(
+          { date, status: "confirmed" },
+          "-created_date",
+          200
+        );
+        setDayBookings(dlist);
+      }
       if (roomId && date) {
         const list = await base44.entities.RoomBooking.filter(
           { room_id: roomId, date, status: "confirmed" },
@@ -180,6 +221,14 @@ export default function Buchen() {
         setBusy(list);
       }
     } catch (e) {}
+  };
+
+  const onSelectSlot = (rid, startHour) => {
+    setRoomId(rid);
+    const sh = String(startHour).padStart(2, "0");
+    setStart(sh);
+    setEnd(String(startHour + 1).padStart(2, "0"));
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   return (
@@ -211,13 +260,23 @@ export default function Buchen() {
           </p>
         </div>
 
+        {/* Availability calendar */}
+        <BookingCalendar
+          rooms={BOOKABLE}
+          date={date}
+          bookings={dayBookings}
+          loading={loadingDay}
+          onSelectSlot={onSelectSlot}
+        />
+
         <div className="mt-12 grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
           {/* Booking form */}
           <motion.div
+            ref={formRef}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="rounded-3xl border border-border bg-card p-7 shadow-sm md:p-9"
+            className="scroll-mt-24 rounded-3xl border border-border bg-card p-7 shadow-sm md:p-9"
           >
             <form onSubmit={onSubmit} className="space-y-6">
               {/* Room select */}
