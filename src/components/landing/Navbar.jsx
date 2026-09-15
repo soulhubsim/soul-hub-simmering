@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 
 const LINKS = [
   { label: "Räume", href: "#räume" },
+  { label: "Für wen", href: "#für-wen" },
+  { label: "Community", href: "#community" },
   { label: "Ausstattung", href: "#ausstattung" },
   { label: "Preise", href: "#preise" },
   { label: "Standort", href: "#standort" },
@@ -29,7 +31,7 @@ export default function Navbar() {
     >
       <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
         <a href="#start" className="font-display text-2xl font-semibold tracking-tight">
-          Gemeinsam<span className="text-primary">.</span>
+          Soul Hub<span className="text-primary">.</span>
         </a>
 
         <div className="hidden items-center gap-8 md:flex">

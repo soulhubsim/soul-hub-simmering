@@ -6,15 +6,17 @@ export default function Footer() {
       <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 px-5 md:flex-row md:items-center">
         <div>
           <div className="font-display text-2xl font-semibold tracking-tight">
-            Gemeinsam<span className="text-primary">.</span>
+            Soul Hub<span className="text-primary">.</span>
           </div>
           <p className="mt-2 text-sm text-muted-foreground">
-            Co-Working Space in Simmering – hell, freundlich, verbunden.
+            Praxis- & Beratungshub in Simmering – ruhig, professionell, verbunden.
           </p>
         </div>
 
         <div className="flex flex-wrap gap-x-8 gap-y-3 text-sm text-muted-foreground">
           <a href="#räume" className="hover:text-foreground">Räume</a>
+          <a href="#für-wen" className="hover:text-foreground">Für wen</a>
+          <a href="#community" className="hover:text-foreground">Community</a>
           <a href="#ausstattung" className="hover:text-foreground">Ausstattung</a>
           <a href="#preise" className="hover:text-foreground">Preise</a>
           <a href="#standort" className="hover:text-foreground">Standort</a>
@@ -26,12 +28,12 @@ export default function Footer() {
             <MapPin className="h-4 w-4 text-primary" /> Simmering · 1110 Wien
           </div>
           <div className="flex items-center gap-2">
-            <Mail className="h-4 w-4 text-primary" /> hallo@gemeinsam-simmering.at
+            <Mail className="h-4 w-4 text-primary" /> hallo@soulhubsimmering.at
           </div>
         </div>
       </div>
       <div className="mt-10 border-t border-border pt-6 text-center text-xs text-muted-foreground">
-        © {new Date().getFullYear()} Gemeinsam Simmering. Alle Rechte vorbehalten.
+        © {new Date().getFullYear()} Soul Hub Simmering. Alle Rechte vorbehalten.
       </div>
     </footer>
   );

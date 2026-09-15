@@ -2,27 +2,27 @@ import { motion } from "framer-motion";
 import { Sparkles, HeartHandshake, Leaf } from "lucide-react";
 
 const STATS = [
-  { value: "300 m²", label: "Helle Fläche" },
-  { value: "6", label: "Flexible Räume" },
+  { value: "5", label: "Behandlungs- & Beratungsräume" },
   { value: "1", label: "Sonnige Terrasse" },
+  { value: "24/7", label: "Zugang für fixe Praxisräume" },
   { value: "∞", label: "Kaffee & Tee" },
 ];
 
 const VALUES = [
   {
     icon: Sparkles,
-    title: "Hell & freundlich",
-    text: "Viel Tageslicht, warme Holzböden und ein fröhliches Farbspiel – Arbeiten, das sich gut anfühlt.",
+    title: "Ruhig & vertraulich",
+    text: "Räume, die für das Gespräch gemacht sind – kein Großraumbüro, kein Durcheinander. Platz für Vertrauen.",
   },
   {
     icon: HeartHandshake,
-    title: "Gemeinschaft",
-    text: "Ein kleiner, verlässlicher Ort zum Kennenlernen, Austauschen und gemeinsamen Vorankommen.",
+    title: "Kolleg:innen statt Konkurrenz",
+    text: "Ein Ort, an dem sich Therapeut:innen und Berater:innen kennenlernen, austauschen und gemeinsam wachsen – Kooperationen inklusive.",
   },
   {
     icon: Leaf,
     title: "Mit Grün & Tieren",
-    text: "Sonnige Terrasse mit Pflanzen – und dein freundlicher Begleiter auf vier Pfoten ist willkommen.",
+    text: "Sonnige Terrasse mit Pflanzen – und dein vierbeiniger Begleiter ist herzlich willkommen.",
   },
 ];
 
@@ -33,13 +33,15 @@ export default function About() {
         <div className="max-w-2xl">
           <p className="text-sm font-semibold uppercase tracking-widest text-primary">Über den Space</p>
           <h2 className="mt-3 font-display text-4xl leading-tight tracking-tight md:text-5xl text-balance">
-            Mehr als ein Schreibtisch – ein Ort zum Dazugehören.
+            Mehr als ein Raum – ein Ort zum Ankommen.
           </h2>
           <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
-            In Simmering öffnet bald ein Co-Working Space, der Fokus und
-            Begegnung verbindet. Helle Räume zum Arbeiten, eine Küche zum
-            Kennenlernen, eine Terrasse zum Durchatmen – und eine Gemeinschaft,
-            die sich über den Tag hinaus trifft.
+            In Simmering öffnet bald ein Ort für alle, die beruflich mit
+            Menschen arbeiten: helle, ruhige Räume für Einzelsitzungen und
+            Beratungen, eine Küche zum Austauschen, eine Terrasse zum
+            Durchatmen zwischen zwei Terminen – und eine Gemeinschaft aus
+            Kolleg:innen, die sich gegenseitig sehen, unterstützen und
+            weiterbringen.
           </p>
         </div>
 

@@ -1,24 +1,24 @@
 import { motion } from "framer-motion";
 import {
-  Wifi,
+  ShieldCheck,
   Coffee,
   Sun,
   PawPrint,
-  DoorClosed,
   CalendarClock,
   Users,
+  Mail,
   Lightbulb,
 } from "lucide-react";
 
 const ITEMS = [
-  { icon: Wifi, title: "Schnelles WLAN", text: "Stabile, schnelle Verbindung für Videocalls und großen Durchsatz." },
-  { icon: Coffee, title: "Küche & Kaffee", text: "Voll ausgestattete Küche mit Esstisch – Kaffee und Tee inklusive." },
-  { icon: Sun, title: "Sonnige Terrasse", text: "Pflanzenreiche Terrasse zum Durchatmen und Arbeiten im Freien." },
-  { icon: PawPrint, title: "Haustierfreundlich", text: "Dein freundlicher Begleiter auf vier Pfoten ist herzlich willkommen." },
-  { icon: DoorClosed, title: "Flexible Räume", text: "Vom Fokusplatz über Besprechungsräume bis zum Behandlungsraum." },
-  { icon: CalendarClock, title: "Flexible Zeiten", text: "Tagespässe und Monatsplätze – ganz nach deinem Rhythmus." },
-  { icon: Users, title: "Community", text: "Regelmäßige Begegnungen, austausch und gemeinsame Projekte." },
-  { icon: Lightbulb, title: "Licht & Atmosphäre", text: "Viel Tageslicht und warme, freundliche Farben rund um deinen Platz." },
+  { icon: ShieldCheck, title: "Ruhe & Diskretion", text: "Schallgedämmte Räume für ungestörte, vertrauliche Gespräche." },
+  { icon: Coffee, title: "Küche & Kaffee", text: "Voll ausgestattete Küche – Kaffee & Tee inklusive." },
+  { icon: Sun, title: "Sonnige Terrasse", text: "Pflanzenreiche Terrasse zum Durchatmen zwischen zwei Terminen." },
+  { icon: CalendarClock, title: "Flexible Zeiten", text: "Stundenweise, tageweise oder als fixer Praxisraum." },
+  { icon: PawPrint, title: "Haustierfreundlich", text: "Dein vierbeiniger Begleiter ist herzlich willkommen." },
+  { icon: Users, title: "Community-Events", text: "Vernetzung, Austausch und gemeinsame Formate mit Kolleg:innen." },
+  { icon: Mail, title: "Postadresse möglich", text: "Für alle mit festem Raum: professionelle Praxisadresse." },
+  { icon: Lightbulb, title: "Licht & Atmosphäre", text: "Viel Tageslicht, warme Farben – kein Klinikgefühl." },
 ];
 
 export default function Amenities() {
@@ -28,7 +28,7 @@ export default function Amenities() {
         <div className="max-w-2xl">
           <p className="text-sm font-semibold uppercase tracking-widest text-primary">Ausstattung</p>
           <h2 className="mt-3 font-display text-4xl leading-tight tracking-tight md:text-5xl text-balance">
-            Alles drin, was du für einen guten Tag brauchst.
+            Alles, was ein gutes Setting braucht.
           </h2>
         </div>
 

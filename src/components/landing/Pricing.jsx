@@ -4,27 +4,27 @@ import { Button } from "@/components/ui/button";
 
 const PLANS = [
   {
-    name: "Tagespass",
-    price: "19€",
-    period: "/ Tag",
-    tagline: "Flexibel rein & raus",
-    features: ["Arbeitsplatz nach Verfügbarkeit", "WLAN & Kaffee", "Küchenmitgliedschaft", "Terrassennutzung"],
+    name: "Sitzungsraum",
+    price: "25€",
+    period: "/ Stunde",
+    tagline: "Für einzelne Termine",
+    features: ["Behandlungsraum nach Verfügbarkeit", "WLAN & Kaffee", "Küchenmitgliedschaft", "Terrassennutzung"],
     highlight: false,
   },
   {
-    name: "Festplatz",
+    name: "Praxisraum fix",
     price: "189€",
     period: "/ Monat",
-    tagline: "Dein eigener Stammplatz",
-    features: ["Fixer Schreibtisch", "24/7 Zugang", "Postannahme", "Bevorzugter Meetingraum", "Community-Events"],
+    tagline: "Dein eigener Stammraum",
+    features: ["Fixer Praxisraum", "Erweiterter Zugang", "Postannahme / Praxisadresse", "Bevorzugter Zugang zum Gruppenraum", "Community-Events"],
     highlight: true,
   },
   {
-    name: "Raum mieten",
+    name: "Gruppen- & Eventraum",
     price: "25€",
     period: "/ Stunde",
-    tagline: "Für Sessionen & Besprechungen",
-    features: ["Behandlungs-/Meetingraum", "Bis zu 8 Personen", "Beamer & Flipchart", "Tische & Stühle flexibel"],
+    tagline: "Für Workshops & Vorträge",
+    features: ["Bis zu 8 Personen", "Beamer & Flipchart", "Flexible Bestuhlung"],
     highlight: false,
   },
 ];
@@ -36,10 +36,10 @@ export default function Pricing() {
         <div className="max-w-2xl">
           <p className="text-sm font-semibold uppercase tracking-widest text-primary">Preise</p>
           <h2 className="mt-3 font-display text-4xl leading-tight tracking-tight md:text-5xl text-balance">
-            Faire Modelle – von Tag bis Dauermiete.
+            Faire Modelle – von der einzelnen Sitzung bis zur festen Praxis.
           </h2>
           <p className="mt-4 text-muted-foreground">
-            145 m² Fläche auf zwei Ebenen, dazu eine 100 m² große Terrasse – alle Preise inklusive WLAN, Kaffee &amp; Nutzung der Gemeinschaftsflächen.
+            Alle Preise inklusive WLAN, Kaffee &amp; Nutzung der Gemeinschaftsflächen.
           </p>
         </div>
 

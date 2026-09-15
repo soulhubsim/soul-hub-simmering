@@ -56,7 +56,7 @@ export default function FloorPlan() {
           >
             <img
               src={FLOOR_PLAN_URL}
-              alt="Lageplan Simmering Hub"
+              alt="Lageplan Soul Hub"
               className="block h-auto w-full select-none"
               draggable={false}
             />

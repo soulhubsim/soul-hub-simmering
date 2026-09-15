@@ -25,10 +25,12 @@ export default function Contact() {
         >
           <p className="text-sm font-semibold uppercase tracking-widest text-primary">Kontakt</p>
           <h2 className="mt-3 font-display text-4xl leading-tight tracking-tight md:text-5xl text-balance">
-            Führung anfragen – wir melden uns.
+            Lern uns kennen – wir melden uns.
           </h2>
           <p className="mt-4 text-muted-foreground">
-            Erzähl uns kurz, was du brauchst, und wir melden uns für einen Termin.
+            Erzähl uns kurz, was du brauchst – Einzelraum, fixen Praxisplatz
+            oder Interesse an der Community – und wir vereinbaren einen
+            Termin für eine Führung.
           </p>
 
           {sent ? (

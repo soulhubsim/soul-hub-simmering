@@ -21,7 +21,7 @@ export default function Location() {
             <Image
               src={`${BASE}/0a91d8f60_enhanced_image_101433.png`}
               fittingType="fill"
-              alt="Gebäude des Co-Working Space in Simmering"
+              alt="Gebäude des Soul Hub in Simmering"
               className="h-full w-full aspect-[4/3]"
             />
           </motion.div>
@@ -37,8 +37,8 @@ export default function Location() {
               Mitten in Simmering, gut erreichbar.
             </h2>
             <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
-              Der Space liegt im 11. Bezirk – gut angebunden und mit
-              Verkehrsmitteln, Parkplätzen und Lokalen in der Nähe.
+              Der Space liegt im 11. Bezirk – leicht erreichbar für dich und
+              deine Klient:innen, mit U-Bahn, Bim und Parkplätzen in der Nähe.
             </p>
 
             <div className="mt-8 space-y-5">
@@ -53,7 +53,7 @@ export default function Location() {
                 <Clock className="mt-0.5 h-5 w-5 text-primary" />
                 <div>
                   <div className="font-medium">Öffnungszeiten</div>
-                  <div className="text-muted-foreground">Mo–Fr 8–20 Uhr · Festplätze 24/7</div>
+                  <div className="text-muted-foreground">Mo–Fr 8–20 Uhr · Fixe Praxisräume 24/7</div>
                 </div>
               </div>
               <div className="flex items-start gap-3">
