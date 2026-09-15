@@ -6,9 +6,7 @@ import {
   CalendarDays,
   Clock,
   CheckCircle2,
-  Trash2,
   Loader2,
-  Calendar,
 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
@@ -60,7 +58,6 @@ const addDays = (dt, n) => {
 
 export default function Buchen() {
   const todayISO = toISO(new Date());
-  const [user, setUser] = useState(null);
   const [roomId, setRoomId] = useState(BOOKABLE[0].id);
   const [selectedDate, setSelectedDate] = useState(todayISO);
   const [weekStart, setWeekStart] = useState(mondayOf(todayISO));
@@ -72,9 +69,6 @@ export default function Buchen() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-  const [mine, setMine] = useState([]);
-  const [loadingMine, setLoadingMine] = useState(true);
-  const [authChecked, setAuthChecked] = useState(false);
   const formRef = useRef(null);
 
   const room = BOOKABLE.find((r) => r.id === roomId) || BOOKABLE[0];
@@ -105,32 +99,6 @@ export default function Buchen() {
   useEffect(() => {
     if (toNum(end) <= startNum) setEnd(String(startNum + 1).padStart(2, "0"));
   }, [start, startNum, end]);
-
-  // user + my bookings
-  useEffect(() => {
-    let alive = true;
-    (async () => {
-      let u = null;
-      try {
-        u = await base44.auth.me();
-      } catch (e) {}
-      if (!alive) return;
-      setUser(u);
-      if (alive) setAuthChecked(true);
-      try {
-        const list = await base44.entities.RoomBooking.filter(
-          { created_by_id: u?.id, status: "confirmed" },
-          "-date",
-          100
-        );
-        if (alive) setMine(list);
-      } catch (e) {}
-      if (alive) setLoadingMine(false);
-    })();
-    return () => {
-      alive = false;
-    };
-  }, []);
 
   // week bookings (7 days, equality filters)
   useEffect(() => {
@@ -189,29 +157,12 @@ export default function Buchen() {
       });
       setSuccess("Buchung bestätigt! Wir freuen uns auf dich.");
       setNotes("");
-      const [w, m] = await Promise.all([
-        fetchWeek(weekStart),
-        base44.entities.RoomBooking.filter(
-          { created_by_id: user?.id, status: "confirmed" },
-          "-date",
-          100
-        ),
-      ]);
+      const w = await fetchWeek(weekStart);
       setWeekBookings(w);
-      setMine(m);
     } catch (err) {
       setError("Beim Speichern ist etwas schiefgelaufen. Bitte versuche es erneut.");
     }
     setSubmitting(false);
-  };
-
-  const cancelBooking = async (id) => {
-    try {
-      await base44.entities.RoomBooking.update(id, { status: "cancelled" });
-      setMine((prev) => prev.filter((b) => b.id !== id));
-      const w = await fetchWeek(weekStart);
-      setWeekBookings(w);
-    } catch (e) {}
   };
 
   const onSelectSlot = (rid, startHour) => {
@@ -404,30 +355,20 @@ export default function Buchen() {
                 </div>
               )}
 
-              {!authChecked ? (
-                <Button type="button" size="lg" disabled className="w-full rounded-xl sm:w-auto">
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" /> laden …
-                </Button>
-              ) : !user ? (
-                <Button asChild size="lg" className="w-full rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 sm:w-auto">
-                  <Link to="/login">Einloggen zum Buchen</Link>
-                </Button>
-              ) : (
-                <Button
-                  type="submit"
-                  size="lg"
-                  disabled={submitting || loadingWeek}
-                  className="w-full rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 sm:w-auto"
-                >
-                  {submitting ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Wird gebucht …
-                    </>
-                  ) : (
-                    <>Sprechzimmer buchen</>
-                  )}
-                </Button>
-              )}
+              <Button
+                type="submit"
+                size="lg"
+                disabled={submitting || loadingWeek}
+                className="w-full rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 sm:w-auto"
+              >
+                {submitting ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Wird gebucht …
+                  </>
+                ) : (
+                  <>Sprechzimmer buchen</>
+                )}
+              </Button>
             </form>
           </motion.div>
 
@@ -479,56 +420,7 @@ export default function Buchen() {
               )}
             </div>
 
-            {/* My bookings */}
-            <div className="rounded-3xl border border-border bg-card p-6 shadow-sm">
-              <h3 className="flex items-center gap-2 font-display text-lg font-semibold">
-                <Calendar className="h-5 w-5 text-primary" /> Meine Buchungen
-              </h3>
-              {!authChecked ? (
-                <div className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
-                  <Loader2 className="h-4 w-4 animate-spin" /> laden …
-                </div>
-              ) : !user ? (
-                <p className="mt-3 text-sm text-muted-foreground">
-                  <Link to="/login" className="font-medium text-primary underline-offset-4 hover:underline">Einloggen</Link>, um deine Buchungen zu sehen.
-                </p>
-              ) : loadingMine ? (
-                <div className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
-                  <Loader2 className="h-4 w-4 animate-spin" /> laden …
-                </div>
-              ) : mine.length === 0 ? (
-                <p className="mt-3 text-sm text-muted-foreground">
-                  Du hast noch keine offenen Buchungen.
-                </p>
-              ) : (
-                <ul className="mt-4 space-y-3">
-                  {mine.map((b) => (
-                    <li
-                      key={b.id}
-                      className="flex items-start justify-between gap-3 rounded-2xl border border-border p-4"
-                    >
-                      <div className="min-w-0">
-                        <div className="text-sm font-semibold">{b.room_name}</div>
-                        <div className="mt-0.5 text-sm text-muted-foreground">
-                          {fmtDate(b.date)} · {b.start_time} – {b.end_time}
-                        </div>
-                        {b.notes && (
-                          <div className="mt-1 text-xs text-muted-foreground">{b.notes}</div>
-                        )}
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => cancelBooking(b.id)}
-                        className="shrink-0 rounded-lg p-2 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
-                        aria-label="Buchung stornieren"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
+
           </div>
         </div>
       </main>
