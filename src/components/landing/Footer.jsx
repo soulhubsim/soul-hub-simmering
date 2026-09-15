@@ -1,0 +1,38 @@
+import { Mail, MapPin } from "lucide-react";
+
+export default function Footer() {
+  return (
+    <footer className="bg-background border-t border-border py-12">
+      <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 px-5 md:flex-row md:items-center">
+        <div>
+          <div className="font-display text-2xl font-semibold tracking-tight">
+            Gemeinsam<span className="text-primary">.</span>
+          </div>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Co-Working Space in Simmering – hell, freundlich, verbunden.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-x-8 gap-y-3 text-sm text-muted-foreground">
+          <a href="#räume" className="hover:text-foreground">Räume</a>
+          <a href="#ausstattung" className="hover:text-foreground">Ausstattung</a>
+          <a href="#preise" className="hover:text-foreground">Preise</a>
+          <a href="#standort" className="hover:text-foreground">Standort</a>
+          <a href="#kontakt" className="hover:text-foreground">Kontakt</a>
+        </div>
+
+        <div className="flex flex-col gap-2 text-sm text-muted-foreground md:items-end">
+          <div className="flex items-center gap-2">
+            <MapPin className="h-4 w-4 text-primary" /> Simmering · 1110 Wien
+          </div>
+          <div className="flex items-center gap-2">
+            <Mail className="h-4 w-4 text-primary" /> hallo@gemeinsam-simmering.at
+          </div>
+        </div>
+      </div>
+      <div className="mt-10 border-t border-border pt-6 text-center text-xs text-muted-foreground">
+        © {new Date().getFullYear()} Gemeinsam Simmering. Alle Rechte vorbehalten.
+      </div>
+    </footer>
+  );
+}

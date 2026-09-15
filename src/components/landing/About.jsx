@@ -1,0 +1,76 @@
+import { motion } from "framer-motion";
+import { Sparkles, HeartHandshake, Leaf } from "lucide-react";
+
+const STATS = [
+  { value: "300 m²", label: "Helle Fläche" },
+  { value: "6", label: "Flexible Räume" },
+  { value: "1", label: "Sonnige Terrasse" },
+  { value: "∞", label: "Kaffee & Tee" },
+];
+
+const VALUES = [
+  {
+    icon: Sparkles,
+    title: "Hell & freundlich",
+    text: "Viel Tageslicht, warme Holzböden und ein fröhliches Farbspiel – Arbeiten, das sich gut anfühlt.",
+  },
+  {
+    icon: HeartHandshake,
+    title: "Gemeinschaft",
+    text: "Ein kleiner, verlässlicher Ort zum Kennenlernen, Austauschen und gemeinsamen Vorankommen.",
+  },
+  {
+    icon: Leaf,
+    title: "Mit Grün & Tieren",
+    text: "Sonnige Terrasse mit Pflanzen – und dein freundlicher Begleiter auf vier Pfoten ist willkommen.",
+  },
+];
+
+export default function About() {
+  return (
+    <section id="über-uns" className="bg-background py-20 md:py-28">
+      <div className="mx-auto max-w-7xl px-5">
+        <div className="max-w-2xl">
+          <p className="text-sm font-semibold uppercase tracking-widest text-primary">Über den Space</p>
+          <h2 className="mt-3 font-display text-4xl leading-tight tracking-tight md:text-5xl text-balance">
+            Mehr als ein Schreibtisch – ein Ort zum Dazugehören.
+          </h2>
+          <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
+            In Simmering öffnet bald ein Co-Working Space, der Fokus und
+            Begegnung verbindet. Helle Räume zum Arbeiten, eine Küche zum
+            Kennenlernen, eine Terrasse zum Durchatmen – und eine Gemeinschaft,
+            die sich über den Tag hinaus trifft.
+          </p>
+        </div>
+
+        <div className="mt-14 grid gap-6 md:grid-cols-3">
+          {VALUES.map((v, i) => (
+            <motion.div
+              key={v.title}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-80px" }}
+              transition={{ duration: 0.5, delay: i * 0.08 }}
+              className="rounded-3xl border border-border bg-card p-7 shadow-sm"
+            >
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                <v.icon className="h-6 w-6" />
+              </div>
+              <h3 className="mt-5 font-display text-2xl font-semibold">{v.title}</h3>
+              <p className="mt-2 leading-relaxed text-muted-foreground">{v.text}</p>
+            </motion.div>
+          ))}
+        </div>
+
+        <div className="mt-16 grid grid-cols-2 gap-6 rounded-3xl bg-secondary p-8 md:grid-cols-4 md:p-12">
+          {STATS.map((s) => (
+            <div key={s.label} className="text-center md:text-left">
+              <div className="font-display text-4xl font-semibold text-primary md:text-5xl">{s.value}</div>
+              <div className="mt-1 text-sm font-medium text-muted-foreground">{s.label}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
