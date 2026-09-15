@@ -18,9 +18,16 @@ import { Image } from "@/components/ui/image";
 import { ROOMS, BASE_PHOTOS } from "@/data/rooms";
 import BookingCalendar from "@/components/booking/BookingCalendar";
 
-const BOOKABLE = ROOMS.filter((r) =>
-  ["buero1", "buero2", "buero3", "buero4", "meeting"].includes(r.id)
-);
+const ROOM_MAP = Object.fromEntries(ROOMS.map((r) => [r.id, r]));
+// Räume aufsteigend: Sprechzimmer 1–4, danach der Meeting- & Veranstaltungsraum.
+const BOOKABLE = [
+  { id: "buero1", label: "Sprechzimmer 1", subtitle: "Heller Beratungsraum" },
+  { id: "buero2", label: "Sprechzimmer 2", subtitle: "Ruhiger Beratungsraum" },
+  { id: "buero3", label: "Sprechzimmer 3", subtitle: "Praxis & Behandlung" },
+  { id: "buero4", label: "Sprechzimmer 4", subtitle: "Flexibler Beratungsraum" },
+  { id: "meeting", label: "Meeting- & Veranstaltungsraum", subtitle: "Großzügiger Raum für Gruppen" },
+];
+const roomPhoto = (id) => ROOM_MAP[id]?.photos?.[0];
 
 const toNum = (h) => parseInt(h, 10);
 const label = (h) => `${h}:00`;
@@ -34,24 +41,39 @@ const fmtDate = (d) => {
     year: "numeric",
   });
 };
+const toISO = (dt) =>
+  `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(
+    dt.getDate()
+  ).padStart(2, "0")}`;
+const mondayOf = (dStr) => {
+  const dt = new Date(dStr + "T00:00:00");
+  const day = (dt.getDay() + 6) % 7;
+  const mon = new Date(dt);
+  mon.setDate(dt.getDate() - day);
+  return mon;
+};
+const addDays = (dt, n) => {
+  const r = new Date(dt);
+  r.setDate(dt.getDate() + n);
+  return r;
+};
 
 export default function Buchen() {
-  const today = new Date().toISOString().slice(0, 10);
+  const todayISO = toISO(new Date());
   const [user, setUser] = useState(null);
-  const [roomId, setRoomId] = useState(BOOKABLE[0]?.id ?? "");
-  const [date, setDate] = useState(today);
+  const [roomId, setRoomId] = useState(BOOKABLE[0].id);
+  const [selectedDate, setSelectedDate] = useState(todayISO);
+  const [weekStart, setWeekStart] = useState(mondayOf(todayISO));
   const [start, setStart] = useState("09");
   const [end, setEnd] = useState("10");
   const [notes, setNotes] = useState("");
-  const [busy, setBusy] = useState([]);
-  const [loadingBusy, setLoadingBusy] = useState(false);
+  const [weekBookings, setWeekBookings] = useState([]);
+  const [loadingWeek, setLoadingWeek] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [mine, setMine] = useState([]);
   const [loadingMine, setLoadingMine] = useState(true);
-  const [dayBookings, setDayBookings] = useState([]);
-  const [loadingDay, setLoadingDay] = useState(false);
   const formRef = useRef(null);
 
   const room = BOOKABLE.find((r) => r.id === roomId) || BOOKABLE[0];
@@ -63,12 +85,27 @@ export default function Buchen() {
   }, [startNum]);
   const endNum = toNum(end) <= startNum ? startNum + 1 : toNum(end);
 
-  // keep end valid when start changes
+  const weekStartISO = toISO(weekStart);
+
+  const fetchWeek = async (ws) => {
+    const days = Array.from({ length: 7 }, (_, i) => toISO(addDays(ws, i)));
+    const results = await Promise.all(
+      days.map((d) =>
+        base44.entities.RoomBooking.filter(
+          { date: d, status: "confirmed" },
+          "-created_date",
+          200
+        )
+      )
+    );
+    return results.flat();
+  };
+
   useEffect(() => {
     if (toNum(end) <= startNum) setEnd(String(startNum + 1).padStart(2, "0"));
   }, [start, startNum, end]);
 
-  // initial load: user + my bookings
+  // user + my bookings
   useEffect(() => {
     let alive = true;
     (async () => {
@@ -93,51 +130,27 @@ export default function Buchen() {
     };
   }, []);
 
-  // load occupied slots when room/date changes
+  // week bookings (7 days, equality filters)
   useEffect(() => {
-    if (!roomId || !date) return;
     let alive = true;
-    setLoadingBusy(true);
+    setLoadingWeek(true);
     (async () => {
       try {
-        const list = await base44.entities.RoomBooking.filter(
-          { room_id: roomId, date, status: "confirmed" },
-          "-created_date",
-          100
-        );
-        if (alive) setBusy(list);
+        const list = await fetchWeek(weekStart);
+        if (alive) setWeekBookings(list);
       } catch (e) {
-        if (alive) setBusy([]);
+        if (alive) setWeekBookings([]);
       }
-      if (alive) setLoadingBusy(false);
+      if (alive) setLoadingWeek(false);
     })();
     return () => {
       alive = false;
     };
-  }, [roomId, date]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [weekStartISO]);
 
-  // load all-room bookings for the selected day (calendar)
-  useEffect(() => {
-    if (!date) return;
-    let alive = true;
-    setLoadingDay(true);
-    (async () => {
-      try {
-        const list = await base44.entities.RoomBooking.filter(
-          { date, status: "confirmed" },
-          "-created_date",
-          200
-        );
-        if (alive) setDayBookings(list);
-      } catch (e) {
-        if (alive) setDayBookings([]);
-      }
-      if (alive) setLoadingDay(false);
-    })();
-    return () => {
-      alive = false;
-    };
-  }, [date]);
+  const dayBookings = weekBookings.filter((b) => b.date === selectedDate);
+  const busy = dayBookings.filter((b) => b.room_id === roomId);
 
   const overlap = busy.some((b) => {
     const bs = toNum((b.start_time || "").slice(0, 2));
@@ -149,7 +162,7 @@ export default function Buchen() {
     e.preventDefault();
     setError("");
     setSuccess("");
-    if (!date) {
+    if (!selectedDate) {
       setError("Bitte ein Datum wählen.");
       return;
     }
@@ -165,8 +178,8 @@ export default function Buchen() {
     try {
       await base44.entities.RoomBooking.create({
         room_id: room.id,
-        room_name: room.name,
-        date,
+        room_name: room.label,
+        date: selectedDate,
         start_time: start,
         end_time: String(endNum).padStart(2, "0"),
         status: "confirmed",
@@ -174,26 +187,16 @@ export default function Buchen() {
       });
       setSuccess("Buchung bestätigt! Wir freuen uns auf dich.");
       setNotes("");
-      const [b, m, d] = await Promise.all([
-        base44.entities.RoomBooking.filter(
-          { room_id: room.id, date, status: "confirmed" },
-          "-created_date",
-          100
-        ),
+      const [w, m] = await Promise.all([
+        fetchWeek(weekStart),
         base44.entities.RoomBooking.filter(
           { created_by_id: user?.id, status: "confirmed" },
           "-date",
           100
         ),
-        base44.entities.RoomBooking.filter(
-          { date, status: "confirmed" },
-          "-created_date",
-          200
-        ),
       ]);
-      setBusy(b);
+      setWeekBookings(w);
       setMine(m);
-      setDayBookings(d);
     } catch (err) {
       setError("Beim Speichern ist etwas schiefgelaufen. Bitte versuche es erneut.");
     }
@@ -204,22 +207,8 @@ export default function Buchen() {
     try {
       await base44.entities.RoomBooking.update(id, { status: "cancelled" });
       setMine((prev) => prev.filter((b) => b.id !== id));
-      if (date) {
-        const dlist = await base44.entities.RoomBooking.filter(
-          { date, status: "confirmed" },
-          "-created_date",
-          200
-        );
-        setDayBookings(dlist);
-      }
-      if (roomId && date) {
-        const list = await base44.entities.RoomBooking.filter(
-          { room_id: roomId, date, status: "confirmed" },
-          "-created_date",
-          100
-        );
-        setBusy(list);
-      }
+      const w = await fetchWeek(weekStart);
+      setWeekBookings(w);
     } catch (e) {}
   };
 
@@ -229,6 +218,23 @@ export default function Buchen() {
     setStart(sh);
     setEnd(String(startHour + 1).padStart(2, "0"));
     formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const onSelectDate = (ds) => setSelectedDate(ds);
+  const onPrevWeek = () => {
+    const nw = addDays(weekStart, -7);
+    setWeekStart(nw);
+    setSelectedDate(toISO(nw));
+  };
+  const onNextWeek = () => {
+    const nw = addDays(weekStart, 7);
+    setWeekStart(nw);
+    setSelectedDate(toISO(nw));
+  };
+  const onDateInput = (e) => {
+    const ds = e.target.value;
+    setSelectedDate(ds);
+    setWeekStart(mondayOf(ds));
   };
 
   return (
@@ -252,20 +258,24 @@ export default function Buchen() {
         <div className="max-w-2xl">
           <p className="text-sm font-semibold uppercase tracking-widest text-primary">Buchung</p>
           <h1 className="mt-3 font-display text-4xl leading-tight tracking-tight md:text-5xl text-balance">
-            Raum für dein Setting sichern.
+            Sprechzimmer für dein Setting sichern.
           </h1>
           <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
-            Wähle einen Raum, Datum und Uhrzeit – stundenweise, ohne Fixkosten.
-            Belegte Zeiten siehst du live und kannst du direkt vermeiden.
+            Wähle ein Sprechzimmer, Datum und Uhrzeit – stundenweise, ohne Fixkosten.
+            Belegte Zeiten siehst du in der Wochenübersicht und kannst du direkt vermeiden.
           </p>
         </div>
 
-        {/* Availability calendar */}
+        {/* Availability calendar (week view) */}
         <BookingCalendar
           rooms={BOOKABLE}
-          date={date}
-          bookings={dayBookings}
-          loading={loadingDay}
+          weekStart={weekStart}
+          selectedDate={selectedDate}
+          weekBookings={weekBookings}
+          loading={loadingWeek}
+          onPrevWeek={onPrevWeek}
+          onNextWeek={onNextWeek}
+          onSelectDate={onSelectDate}
           onSelectSlot={onSelectSlot}
         />
 
@@ -281,7 +291,7 @@ export default function Buchen() {
             <form onSubmit={onSubmit} className="space-y-6">
               {/* Room select */}
               <div className="space-y-3">
-                <label className="text-sm font-semibold">Raum wählen</label>
+                <label className="text-sm font-semibold">Sprechzimmer wählen</label>
                 <div className="grid gap-3 sm:grid-cols-2">
                   {BOOKABLE.map((r) => {
                     const active = r.id === roomId;
@@ -297,18 +307,18 @@ export default function Buchen() {
                         }`}
                       >
                         <div className="h-14 w-16 shrink-0 overflow-hidden rounded-xl">
-                          {r.photos?.[0] && (
+                          {roomPhoto(r.id) && (
                             <Image
-                              src={`${BASE_PHOTOS}/${r.photos[0]}`}
+                              src={`${BASE_PHOTOS}/${roomPhoto(r.id)}`}
                               fittingType="fill"
-                              alt={r.name}
+                              alt={r.label}
                               className="h-full w-full"
                             />
                           )}
                         </div>
                         <div className="min-w-0">
-                          <div className="truncate text-sm font-semibold">{r.short}</div>
-                          <div className="truncate text-xs text-muted-foreground">{r.name.split("–")[1]?.trim() || r.name}</div>
+                          <div className="truncate text-sm font-semibold">{r.label}</div>
+                          <div className="truncate text-xs text-muted-foreground">{r.subtitle}</div>
                         </div>
                       </button>
                     );
@@ -324,9 +334,9 @@ export default function Buchen() {
                 <Input
                   id="date"
                   type="date"
-                  value={date}
-                  min={today}
-                  onChange={(e) => setDate(e.target.value)}
+                  value={selectedDate}
+                  min={todayISO}
+                  onChange={onDateInput}
                   className="rounded-xl bg-background"
                   required
                 />
@@ -395,7 +405,7 @@ export default function Buchen() {
               <Button
                 type="submit"
                 size="lg"
-                disabled={submitting || loadingBusy}
+                disabled={submitting || loadingWeek}
                 className="w-full rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 sm:w-auto"
               >
                 {submitting ? (
@@ -403,7 +413,7 @@ export default function Buchen() {
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Wird gebucht …
                   </>
                 ) : (
-                  <>Raum buchen</>
+                  <>Sprechzimmer buchen</>
                 )}
               </Button>
             </form>
@@ -418,30 +428,29 @@ export default function Buchen() {
               className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm"
             >
               <div className="relative aspect-[16/10] overflow-hidden">
-                {room?.photos?.[0] && (
+                {roomPhoto(room.id) && (
                   <Image
-                    src={`${BASE_PHOTOS}/${room.photos[0]}`}
+                    src={`${BASE_PHOTOS}/${roomPhoto(room.id)}`}
                     fittingType="fill"
-                    alt={room.name}
+                    alt={room.label}
                     className="h-full w-full"
                   />
                 )}
               </div>
               <div className="p-6">
-                <h3 className="font-display text-xl font-semibold">{room?.short}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{room?.name}</p>
+                <h3 className="font-display text-xl font-semibold">{room.label}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">{room.subtitle}</p>
               </div>
             </motion.div>
 
-            {/* Occupied slots */}
+            {/* Occupied slots for the selected room */}
             <div className="rounded-3xl border border-border bg-card p-6 shadow-sm">
-              <div className="flex items-center justify-between">
-                <h3 className="font-display text-lg font-semibold">Belegung am {fmtDate(date)}</h3>
-                {loadingBusy && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
-              </div>
-              {busy.length === 0 && !loadingBusy ? (
+              <h3 className="font-display text-lg font-semibold">
+                Belegung am {fmtDate(selectedDate)}
+              </h3>
+              {busy.length === 0 && !loadingWeek ? (
                 <p className="mt-3 text-sm text-muted-foreground">
-                  Keine Buchungen an diesem Tag – der Raum ist frei.
+                  Keine Buchungen an diesem Tag – das Sprechzimmer ist frei.
                 </p>
               ) : (
                 <div className="mt-4 flex flex-wrap gap-2">

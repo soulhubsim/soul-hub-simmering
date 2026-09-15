@@ -1,11 +1,34 @@
 import { motion } from "framer-motion";
-import { Clock, Loader2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Clock, Loader2 } from "lucide-react";
 
 const HOURS = Array.from({ length: 13 }, (_, i) => i + 8); // 08:00 – 20:00
+const DOW = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
 
-const fmtDay = (d) => {
-  if (!d) return "";
-  const dt = new Date(d + "T00:00:00");
+const toISO = (dt) =>
+  `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(
+    dt.getDate()
+  ).padStart(2, "0")}`;
+const addDays = (dt, n) => {
+  const r = new Date(dt);
+  r.setDate(dt.getDate() + n);
+  return r;
+};
+const getISOWeek = (dt) => {
+  const d = new Date(Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate()));
+  const dayNum = (d.getUTCDay() + 6) % 7;
+  d.setUTCDate(d.getUTCDate() - dayNum + 3);
+  const firstThu = new Date(Date.UTC(d.getUTCFullYear(), 0, 4));
+  return (
+    1 +
+    Math.round(
+      (d - firstThu) / 86400000 - 3 + (firstThu.getUTCDay() + 6) % 7
+    ) /
+      7
+  );
+};
+const fmtLong = (dStr) => {
+  if (!dStr) return "";
+  const dt = new Date(dStr + "T00:00:00");
   return dt.toLocaleDateString("de-AT", {
     weekday: "long",
     day: "2-digit",
@@ -14,9 +37,32 @@ const fmtDay = (d) => {
   });
 };
 
-export default function BookingCalendar({ rooms, date, bookings, loading, onSelectSlot }) {
+export default function BookingCalendar({
+  rooms,
+  weekStart,
+  selectedDate,
+  weekBookings,
+  loading,
+  onPrevWeek,
+  onNextWeek,
+  onSelectDate,
+  onSelectSlot,
+}) {
+  const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
+  const kw = getISOWeek(weekStart);
+  const rangeStr = `${days[0].toLocaleDateString("de-AT", {
+    day: "2-digit",
+    month: "short",
+  })} – ${days[6].toLocaleDateString("de-AT", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  })}`;
+  const todayISO = toISO(new Date());
+  const dayBookings = weekBookings.filter((b) => b.date === selectedDate);
+
   const occupied = (roomId, hour) =>
-    bookings.find((b) => {
+    dayBookings.find((b) => {
       if (b.room_id !== roomId) return false;
       const bs = parseInt((b.start_time || "").slice(0, 2), 10);
       const be = parseInt((b.end_time || "").slice(0, 2), 10);
@@ -27,10 +73,15 @@ export default function BookingCalendar({ rooms, date, bookings, loading, onSele
     <section className="mt-14">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-widest text-primary">Verfügbarkeit</p>
+          <p className="text-sm font-semibold uppercase tracking-widest text-primary">
+            Verfügbarkeit
+          </p>
           <h2 className="mt-2 font-display text-2xl tracking-tight md:text-3xl">
-            Belegung am {fmtDay(date)}
+            Belegung – KW {kw}
           </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {rangeStr} · ausgewählt: {fmtLong(selectedDate)}
+          </p>
         </div>
         <div className="flex items-center gap-4 text-sm text-muted-foreground">
           <span className="inline-flex items-center gap-1.5">
@@ -43,19 +94,79 @@ export default function BookingCalendar({ rooms, date, bookings, loading, onSele
         </div>
       </div>
 
+      {/* Week navigation + day strip */}
+      <div className="mt-6 flex flex-wrap items-center gap-3">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onPrevWeek}
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+            aria-label="Vorige Woche"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <span className="min-w-[64px] text-center text-sm font-semibold">
+            KW {kw}
+          </span>
+          <button
+            type="button"
+            onClick={onNextWeek}
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+            aria-label="Nächste Woche"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div className="flex flex-wrap gap-1.5">
+          {days.map((dt, i) => {
+            const ds = toISO(dt);
+            const active = ds === selectedDate;
+            const isToday = ds === todayISO;
+            return (
+              <button
+                key={ds}
+                type="button"
+                onClick={() => onSelectDate(ds)}
+                className={`flex w-12 flex-col items-center rounded-2xl border px-1 py-2 transition ${
+                  active
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-card hover:border-primary/40"
+                }`}
+              >
+                <span
+                  className={`text-[11px] font-medium ${
+                    active ? "text-primary-foreground/80" : "text-muted-foreground"
+                  }`}
+                >
+                  {DOW[i]}
+                </span>
+                <span className="text-sm font-semibold leading-tight">
+                  {dt.getDate()}
+                </span>
+                {isToday && !active && (
+                  <span className="mt-0.5 h-1 w-1 rounded-full bg-primary" />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Grid: rooms × hours for the selected day */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="mt-6 overflow-x-auto rounded-3xl border border-border bg-card p-4 shadow-sm md:p-6"
+        className="mt-5 overflow-x-auto rounded-3xl border border-border bg-card p-4 shadow-sm md:p-6"
       >
-        <div className="min-w-[680px]">
+        <div className="min-w-[720px]">
           {/* header row */}
           <div className="grid grid-cols-[72px_repeat(5,1fr)] gap-1.5 pb-3">
             <div />
             {rooms.map((r) => (
               <div key={r.id} className="px-1 text-center">
-                <div className="text-sm font-semibold leading-tight">{r.short}</div>
+                <div className="text-sm font-semibold leading-tight">{r.label}</div>
               </div>
             ))}
           </div>
