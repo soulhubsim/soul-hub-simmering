@@ -15,6 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Image } from "@/components/ui/image";
 import { ROOMS, BASE_PHOTOS } from "@/data/rooms";
 import BookingCalendar from "@/components/booking/BookingCalendar";
+import MultiSummary from "@/components/booking/MultiSummary";
 
 const ROOM_MAP = Object.fromEntries(ROOMS.map((r) => [r.id, r]));
 // Räume aufsteigend: Sprechzimmer 1–4, danach der Meeting- & Veranstaltungsraum.
@@ -82,6 +83,8 @@ export default function Buchen() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [mode, setMode] = useState("single");
+  const [multi, setMulti] = useState([]);
   const formRef = useRef(null);
 
   const room = BOOKABLE.find((r) => r.id === roomId) || BOOKABLE[0];
@@ -235,6 +238,89 @@ export default function Buchen() {
     formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
+  const addSelection = (rid, date, startHour, endHour) => {
+    const r = BOOKABLE.find((x) => x.id === rid) || BOOKABLE[0];
+    const conflict = multi.some(
+      (m) =>
+        m.room_id === rid &&
+        m.date === date &&
+        !(endHour <= toNum(m.start) || toNum(m.end) <= startHour)
+    );
+    if (conflict) return;
+    const hours = endHour - startHour;
+    const id =
+      typeof crypto !== "undefined" && crypto.randomUUID
+        ? crypto.randomUUID()
+        : `s${Date.now()}${Math.random()}`;
+    setMulti((prev) => [
+      ...prev,
+      {
+        id,
+        room_id: rid,
+        room_label: r.label,
+        date,
+        start: String(startHour).padStart(2, "0"),
+        end: String(endHour).padStart(2, "0"),
+        hours,
+        total: hours * r.pricing[0].amount,
+      },
+    ]);
+  };
+
+  const removeSelection = (id) =>
+    setMulti((prev) => prev.filter((m) => m.id !== id));
+  const clearMulti = () => setMulti([]);
+  const multiTotal = multi.reduce((s, m) => s + m.total, 0);
+
+  const bookMulti = async () => {
+    setError("");
+    setSuccess("");
+    if (multi.length === 0) return;
+    setSubmitting(true);
+    try {
+      for (const m of multi) {
+        const existing = await base44.entities.RoomBooking.filter(
+          { date: m.date, room_id: m.room_id, status: "confirmed" },
+          "-created_date",
+          200
+        );
+        const ms = toNum(m.start);
+        const me = toNum(m.end);
+        const conflict = existing.some((b) => {
+          const bs = toNum((b.start_time || "").slice(0, 2));
+          const be = toNum((b.end_time || "").slice(0, 2));
+          return ms < be && bs < me;
+        });
+        if (conflict) {
+          setError(
+            `${m.room_label} am ${fmtDate(m.date)} ${m.start}:00–${m.end}:00 ist nicht mehr frei.`
+          );
+          setSubmitting(false);
+          return;
+        }
+      }
+      const records = multi.map((m) => ({
+        room_id: m.room_id,
+        room_name: m.room_label,
+        date: m.date,
+        start_time: m.start,
+        end_time: m.end,
+        status: "confirmed",
+        notes: "Mehrfachbuchung",
+      }));
+      await base44.entities.RoomBooking.bulkCreate(records);
+      setSuccess(
+        `${records.length} Buchung(en) bestätigt! Wir freuen uns auf dich.`
+      );
+      setMulti([]);
+      const w = await fetchWeek(weekStart);
+      setWeekBookings(w);
+    } catch (err) {
+      setError("Beim Speichern ist etwas schiefgelaufen. Bitte versuche es erneut.");
+    }
+    setSubmitting(false);
+  };
+
   const onSelectDate = (ds) => setSelectedDate(ds);
   const onPrevWeek = () => {
     const nw = addDays(weekStart, -7);
@@ -281,6 +367,34 @@ export default function Buchen() {
           </p>
         </div>
 
+        {/* Modus-Auswahl */}
+        <div className="mt-10 flex justify-center">
+          <div className="inline-flex rounded-full border border-border bg-card p-1">
+            <button
+              type="button"
+              onClick={() => setMode("single")}
+              className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
+                mode === "single"
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              Einzeltermin
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode("multi")}
+              className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
+                mode === "multi"
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              Mehrfachauswahl
+            </button>
+          </div>
+        </div>
+
         {/* Availability calendar (week view) */}
         <BookingCalendar
           rooms={BOOKABLE}
@@ -288,258 +402,33 @@ export default function Buchen() {
           selectedDate={selectedDate}
           weekBookings={weekBookings}
           loading={loadingWeek}
+          mode={mode}
+          multiSelections={multi}
           onPrevWeek={onPrevWeek}
           onNextWeek={onNextWeek}
           onSelectDate={onSelectDate}
           onSelectSlot={onSelectSlot}
+          onAddSelection={addSelection}
         />
 
-        <div className="mt-12 grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
-          {/* Booking form */}
-          <motion.div
-            ref={formRef}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="scroll-mt-24 rounded-3xl border border-border bg-card p-7 shadow-sm md:p-9"
-          >
-            <form onSubmit={onSubmit} className="space-y-6">
-              {/* Room select */}
-              <div className="space-y-3">
-                <label className="text-sm font-semibold">Sprechzimmer wählen</label>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {BOOKABLE.map((r) => {
-                    const active = r.id === roomId;
-                    return (
-                      <button
-                        type="button"
-                        key={r.id}
-                        onClick={() => setRoomId(r.id)}
-                        className={`flex items-center gap-3 rounded-2xl border p-3 text-left transition ${
-                          active
-                            ? "border-primary bg-primary/5 ring-1 ring-primary"
-                            : "border-border hover:border-primary/40"
-                        }`}
-                      >
-                        <div className="h-14 w-16 shrink-0 overflow-hidden rounded-xl">
-                          {roomPhoto(r.id) && (
-                            <Image
-                              src={`${BASE_PHOTOS}/${roomPhoto(r.id)}`}
-                              fittingType="fill"
-                              alt={r.label}
-                              className="h-full w-full"
-                            />
-                          )}
-                        </div>
-                        <div className="min-w-0">
-                          <div className="truncate text-sm font-semibold">{r.label}</div>
-                          <div className="truncate text-xs text-muted-foreground">{r.subtitle}</div>
-                          <div className="mt-0.5 text-xs font-semibold text-primary">ab {r.pricing[0].price}/Std</div>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Date */}
-              <div className="space-y-2">
-                <label htmlFor="date" className="flex items-center gap-2 text-sm font-semibold">
-                  <CalendarDays className="h-4 w-4 text-primary" /> Datum
-                </label>
-                <Input
-                  id="date"
-                  type="date"
-                  value={selectedDate}
-                  min={todayISO}
-                  onChange={onDateInput}
-                  className="rounded-xl bg-background"
-                  required
-                />
-              </div>
-
-              {/* Tarif wählen */}
-              <div className="space-y-3">
-                <label className="text-sm font-semibold">Tarif wählen</label>
-                <div className="grid gap-2.5">
-                  {room.pricing.map((p) => {
-                    const active = p.key === tier.key;
-                    return (
-                      <button
-                        type="button"
-                        key={p.key}
-                        onClick={() => setTierKey(p.key)}
-                        className={`flex items-center justify-between rounded-2xl border px-4 py-3 text-left transition ${
-                          active
-                            ? "border-primary bg-primary/5 ring-1 ring-primary"
-                            : "border-border hover:border-primary/40"
-                        }`}
-                      >
-                        <span className="text-sm font-medium">{p.label}</span>
-                        <span className="text-sm font-semibold text-primary">{p.price}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Zeitraum aus Kalender – nur bei Stundentarif */}
-              {tier.key === "hour" && (
-                <div className="rounded-2xl bg-secondary/60 px-4 py-3 text-sm">
-                  <span className="text-muted-foreground">Zeitraum: </span>
-                  <span className="font-semibold">{computed.start}:00 – {computed.end}:00</span>
-                  <span className="ml-2 text-muted-foreground">
-                    ({Math.max(1, cEndNum - cStartNum)} Std)
-                  </span>
-                </div>
-              )}
-
-              {/* Halber Tag – Vormittag/Nachmittag */}
-              {tier.key === "half" && (
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {[
-                    { k: "am", l: "Vormittag (8–14)" },
-                    { k: "pm", l: "Nachmittag (14–20)" },
-                  ].map((o) => (
-                    <button
-                      type="button"
-                      key={o.k}
-                      onClick={() => setHalfPeriod(o.k)}
-                      className={`rounded-2xl border px-4 py-3 text-sm font-medium transition ${
-                        halfPeriod === o.k
-                          ? "border-primary bg-primary/5 ring-1 ring-primary"
-                          : "border-border hover:border-primary/40"
-                      }`}
-                    >
-                      {o.l}
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {/* Ganzer Tag / Wochenende Hinweis */}
-              {(tier.key === "full" || tier.key === "weekend") && (
-                <p className="rounded-2xl bg-secondary/60 px-4 py-3 text-sm text-muted-foreground">
-                  {tier.key === "full"
-                    ? "Ganzer Tag: 8–20 Uhr."
-                    : "Wochenende: Freitag 12 – Sonntag 20 Uhr. Bitte wähle den Freitag als Datum."}
-                </p>
-              )}
-
-              {/* Notes */}
-              <div className="space-y-2">
-                <label htmlFor="notes" className="text-sm font-semibold">
-                  Notiz <span className="font-normal text-muted-foreground">(optional)</span>
-                </label>
-                <Textarea
-                  id="notes"
-                  rows={3}
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder="z. B. Brauche Beamer / Behandlungsliege …"
-                  className="rounded-xl bg-background"
-                />
-              </div>
-
-              {error && (
-                <div className="rounded-xl bg-destructive/10 p-4 text-sm font-medium text-destructive">
-                  {error}
-                </div>
-              )}
-              {success && (
-                <div className="flex items-center gap-3 rounded-xl bg-primary/10 p-4 text-sm font-medium text-primary">
-                  <CheckCircle2 className="h-5 w-5 shrink-0" /> {success}
-                </div>
-              )}
-
-              <div className="flex items-center justify-between rounded-2xl bg-secondary/60 px-4 py-3">
-                <span className="text-sm text-muted-foreground">
-                  {tier.key === "hour"
-                    ? `${Math.max(1, cEndNum - cStartNum)} × ${tier.amount}€`
-                    : "Gesamtbetrag"}
-                </span>
-                <span className="font-display text-2xl font-semibold">{computed.total}€</span>
-              </div>
-
-              <Button
-                type="submit"
-                size="lg"
-                disabled={submitting || loadingWeek}
-                className="w-full rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 sm:w-auto"
-              >
-                {submitting ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Wird gebucht …
-                  </>
-                ) : (
-                  <>Sprechzimmer buchen</>
-                )}
-              </Button>
-            </form>
-          </motion.div>
-
-          {/* Sidebar: room preview + occupied + my bookings */}
-          <div className="space-y-8">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-              className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm"
-            >
-              <div className="relative aspect-[16/10] overflow-hidden">
-                {roomPhoto(room.id) && (
-                  <Image
-                    src={`${BASE_PHOTOS}/${roomPhoto(room.id)}`}
-                    fittingType="fill"
-                    alt={room.label}
-                    className="h-full w-full"
-                  />
-                )}
-              </div>
-              <div className="p-6">
-                <h3 className="font-body text-xl font-semibold">{room.label}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{room.subtitle}</p>
-                <div className="mt-4">
-                  <p className="text-xs font-semibold uppercase tracking-widest text-primary">Preise</p>
-                  <ul className="mt-2 space-y-1.5 text-sm">
-                    {room.pricing.map((p) => (
-                      <li key={p.label} className="flex items-baseline justify-between gap-3">
-                        <span className="text-muted-foreground">{p.label}</span>
-                        <span className="font-semibold">{p.price}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Occupied slots for the selected room */}
-            <div className="rounded-3xl border border-border bg-card p-6 shadow-sm">
-              <h3 className="font-body text-lg font-semibold">
-                Belegung am {fmtDate(selectedDate)}
-              </h3>
-              {busy.length === 0 && !loadingWeek ? (
-                <p className="mt-3 text-sm text-muted-foreground">
-                  Keine Buchungen an diesem Tag – das Sprechzimmer ist frei.
-                </p>
-              ) : (
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {busy.map((b) => (
-                    <span
-                      key={b.id}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground"
-                    >
-                      <Clock className="h-3 w-3" />
-                      {b.start_time} – {b.end_time}
-                    </span>
-                  ))}
-                </div>
-              )}
-            </div>
-
-
+        {mode === "single" ? (
+          <div className="mt-12 grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
+...
           </div>
-        </div>
+        ) : (
+          <div className="mx-auto mt-12 max-w-2xl">
+            <MultiSummary
+              selections={multi}
+              onRemove={removeSelection}
+              onClear={clearMulti}
+              total={multiTotal}
+              onBook={bookMulti}
+              submitting={submitting}
+              error={error}
+              success={success}
+            />
+          </div>
+        )}
       </main>
     </div>
   );

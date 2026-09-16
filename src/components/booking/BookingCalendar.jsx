@@ -44,10 +44,13 @@ export default function BookingCalendar({
   selectedDate,
   weekBookings,
   loading,
+  mode = "single",
+  multiSelections = [],
   onPrevWeek,
   onNextWeek,
   onSelectDate,
   onSelectSlot,
+  onAddSelection,
 }) {
   const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
   const kw = getISOWeek(weekStart);
@@ -73,18 +76,28 @@ export default function BookingCalendar({
   // Drag-to-select über mehrere Stunden innerhalb einer Zimmer-Spalte
   const [drag, setDrag] = useState(null); // { roomId, anchor, lo, hi }
 
+  const selectedAt = (roomId, hour) =>
+    multiSelections.find((m) => {
+      if (m.room_id !== roomId || m.date !== selectedDate) return false;
+      const ms = parseInt((m.start || "").slice(0, 2), 10);
+      const me = parseInt((m.end || "").slice(0, 2), 10);
+      return ms <= hour && hour < me;
+    });
+
+  const taken = (roomId, hour) => occupied(roomId, hour) || !!selectedAt(roomId, hour);
+
   const clampRange = (roomId, anchor, target) => {
     if (target >= anchor) {
       let end = target;
       for (let k = anchor; k <= target; k++) {
-        if (occupied(roomId, k)) { end = k - 1; break; }
+        if (taken(roomId, k)) { end = k - 1; break; }
       }
       if (end < anchor) end = anchor;
       return [anchor, end];
     }
     let begin = target;
     for (let k = anchor; k >= target; k--) {
-      if (occupied(roomId, k)) { begin = k + 1; break; }
+      if (taken(roomId, k)) { begin = k + 1; break; }
     }
     if (begin > anchor) begin = anchor;
     return [begin, anchor];
@@ -117,7 +130,11 @@ export default function BookingCalendar({
     if (!drag) return;
     const { roomId, lo, hi } = drag;
     setDrag(null);
-    onSelectSlot(roomId, lo, hi + 1);
+    if (mode === "multi") {
+      onAddSelection?.(roomId, selectedDate, lo, hi + 1);
+    } else {
+      onSelectSlot(roomId, lo, hi + 1);
+    }
   };
 
   return (
@@ -250,6 +267,16 @@ export default function BookingCalendar({
                     </div>
                   );
                 }
+                const own = mode === "multi" ? selectedAt(r.id, h) : null;
+                if (own) {
+                  return (
+                    <div
+                      key={r.id}
+                      className="h-9 rounded-lg bg-primary/80"
+                      title={`${own.start}:00–${own.end}:00 gewählt`}
+                    />
+                  );
+                }
                 const sel = inDrag(r.id, h);
                 return (
                   <div
@@ -273,7 +300,10 @@ export default function BookingCalendar({
 
         <p className="mt-3 flex items-center justify-center gap-2 text-xs text-muted-foreground">
           <Clock className="h-3.5 w-3.5" />
-          Tipp: Ziehe mit der Maus über mehrere Stunden, um einen Zeitraum auszuwählen.
+          Tipp:{" "}
+          {mode === "multi"
+            ? "Ziehe über freie Stunden, um Termine zu sammeln – wechsle den Tag für weitere Auswahlen."
+            : "Ziehe mit der Maus über mehrere Stunden, um einen Zeitraum auszuwählen."}
         </p>
       </motion.div>
     </section>
