@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Clock, Loader2 } from "lucide-react";
 
@@ -68,6 +69,56 @@ export default function BookingCalendar({
       const be = parseInt((b.end_time || "").slice(0, 2), 10);
       return bs <= hour && hour < be;
     });
+
+  // Drag-to-select über mehrere Stunden innerhalb einer Zimmer-Spalte
+  const [drag, setDrag] = useState(null); // { roomId, anchor, lo, hi }
+
+  const clampRange = (roomId, anchor, target) => {
+    if (target >= anchor) {
+      let end = target;
+      for (let k = anchor; k <= target; k++) {
+        if (occupied(roomId, k)) { end = k - 1; break; }
+      }
+      if (end < anchor) end = anchor;
+      return [anchor, end];
+    }
+    let begin = target;
+    for (let k = anchor; k >= target; k--) {
+      if (occupied(roomId, k)) { begin = k + 1; break; }
+    }
+    if (begin > anchor) begin = anchor;
+    return [begin, anchor];
+  };
+
+  const inDrag = (roomId, h) => {
+    if (!drag || drag.roomId !== roomId) return false;
+    return h >= drag.lo && h <= drag.hi;
+  };
+
+  const startDrag = (e, roomId, h) => {
+    e.preventDefault();
+    setDrag({ roomId, anchor: h, lo: h, hi: h });
+  };
+
+  const onPointerMove = (e) => {
+    if (!drag) return;
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const cell = el?.closest?.("[data-room][data-hour]");
+    if (!cell) return;
+    const roomId = cell.getAttribute("data-room");
+    if (roomId !== drag.roomId) return;
+    const h = parseInt(cell.getAttribute("data-hour"), 10);
+    if (h === drag.lo && h === drag.hi) return;
+    const [lo, hi] = clampRange(drag.roomId, drag.anchor, h);
+    setDrag((d) => ({ ...d, lo, hi }));
+  };
+
+  const onPointerUp = () => {
+    if (!drag) return;
+    const { roomId, lo, hi } = drag;
+    setDrag(null);
+    onSelectSlot(roomId, lo, hi + 1);
+  };
 
   return (
     <section className="mt-14">
@@ -160,7 +211,13 @@ export default function BookingCalendar({
         transition={{ duration: 0.5 }}
         className="mx-auto mt-5 max-w-3xl overflow-x-auto rounded-3xl border border-border bg-card p-4 shadow-sm md:p-5"
       >
-        <div className="min-w-[640px]">
+        <div
+          className="min-w-[640px] select-none"
+          style={{ touchAction: "none" }}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerLeave={onPointerUp}
+        >
           {/* header row */}
           <div className="grid grid-cols-[60px_repeat(5,1fr)] gap-1 pb-2">
             <div />
@@ -193,15 +250,21 @@ export default function BookingCalendar({
                     </div>
                   );
                 }
+                const sel = inDrag(r.id, h);
                 return (
-                  <button
+                  <div
                     key={r.id}
-                    type="button"
-                    onClick={() => onSelectSlot(r.id, h)}
-                    className="h-9 rounded-lg border border-primary/20 bg-primary/5 text-xs font-medium text-primary/70 transition hover:bg-primary/15 hover:text-primary"
+                    data-room={r.id}
+                    data-hour={h}
+                    onPointerDown={(e) => startDrag(e, r.id, h)}
+                    className={`flex h-9 cursor-pointer items-center justify-center rounded-lg border text-xs font-medium transition ${
+                      sel
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-primary/20 bg-primary/5 text-primary/70 hover:bg-primary/15 hover:text-primary"
+                    }`}
                   >
-                    frei
-                  </button>
+                    {sel ? `${h}:00` : "frei"}
+                  </div>
                 );
               })}
             </div>
@@ -210,7 +273,7 @@ export default function BookingCalendar({
 
         <p className="mt-3 flex items-center justify-center gap-2 text-xs text-muted-foreground">
           <Clock className="h-3.5 w-3.5" />
-          Tipp: Klicke auf einen freien Slot, um Raum und Uhrzeit im Formular zu übernehmen.
+          Tipp: Ziehe mit der Maus über mehrere Stunden, um einen Zeitraum auszuwählen.
         </p>
       </motion.div>
     </section>

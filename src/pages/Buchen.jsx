@@ -227,12 +227,11 @@ export default function Buchen() {
     setSubmitting(false);
   };
 
-  const onSelectSlot = (rid, startHour) => {
+  const onSelectSlot = (rid, startHour, endHour) => {
     setRoomId(rid);
     setTierKey("hour");
-    const sh = String(startHour).padStart(2, "0");
-    setStart(sh);
-    setEnd(String(startHour + 1).padStart(2, "0"));
+    setStart(String(startHour).padStart(2, "0"));
+    setEnd(String(endHour).padStart(2, "0"));
     formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
@@ -384,39 +383,14 @@ export default function Buchen() {
                 </div>
               </div>
 
-              {/* Zeit – nur bei Stundentarif */}
+              {/* Zeitraum aus Kalender – nur bei Stundentarif */}
               {tier.key === "hour" && (
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="space-y-2">
-                    <label htmlFor="start" className="flex items-center gap-2 text-sm font-semibold">
-                      <Clock className="h-4 w-4 text-primary" /> Von
-                    </label>
-                    <select
-                      id="start"
-                      value={start}
-                      onChange={(e) => setStart(e.target.value)}
-                      className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      {["08","09","10","11","12","13","14","15","16","17","18","19"].map((h) => (
-                        <option key={h} value={h}>{label(h)}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="space-y-2">
-                    <label htmlFor="end" className="flex items-center gap-2 text-sm font-semibold">
-                      <Clock className="h-4 w-4 text-primary" /> Bis
-                    </label>
-                    <select
-                      id="end"
-                      value={String(endNum).padStart(2, "0")}
-                      onChange={(e) => setEnd(e.target.value)}
-                      className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      {endOptions.map((h) => (
-                        <option key={h} value={h}>{label(h)}</option>
-                      ))}
-                    </select>
-                  </div>
+                <div className="rounded-2xl bg-secondary/60 px-4 py-3 text-sm">
+                  <span className="text-muted-foreground">Zeitraum: </span>
+                  <span className="font-semibold">{computed.start}:00 – {computed.end}:00</span>
+                  <span className="ml-2 text-muted-foreground">
+                    ({Math.max(1, cEndNum - cStartNum)} Std)
+                  </span>
                 </div>
               )}
 
@@ -479,7 +453,11 @@ export default function Buchen() {
               )}
 
               <div className="flex items-center justify-between rounded-2xl bg-secondary/60 px-4 py-3">
-                <span className="text-sm text-muted-foreground">Gesamtbetrag</span>
+                <span className="text-sm text-muted-foreground">
+                  {tier.key === "hour"
+                    ? `${Math.max(1, cEndNum - cStartNum)} × ${tier.amount}€`
+                    : "Gesamtbetrag"}
+                </span>
                 <span className="font-display text-2xl font-semibold">{computed.total}€</span>
               </div>
 
