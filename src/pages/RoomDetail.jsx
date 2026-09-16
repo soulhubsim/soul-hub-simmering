@@ -2,6 +2,13 @@ import { useParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import { Image } from "@/components/ui/image";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselPrevious,
+  CarouselNext,
+} from "@/components/ui/carousel";
 import { ROOMS, BASE_PHOTOS } from "@/data/rooms";
 
 export default function RoomDetail() {
@@ -19,7 +26,7 @@ export default function RoomDetail() {
     );
   }
 
-  const single = room.photos.length === 1;
+  const hasPhotos = room.photos.length > 0;
   const imgStyle = room.brighten
     ? { filter: "brightness(1.18) saturate(1.05)" }
     : undefined;
@@ -54,20 +61,36 @@ export default function RoomDetail() {
           </div>
         )}
 
-        <div className={`mt-10 grid gap-4 ${single ? "" : "sm:grid-cols-2"}`}>
-          {room.photos.map((photo, i) => (
-            <Image
-              key={photo}
-              src={`${BASE_PHOTOS}/${photo}`}
-              fittingType="fill"
-              alt={`${room.name} – Foto ${i + 1}`}
-              style={imgStyle}
-              className={`${single ? "aspect-[16/10]" : "aspect-[4/3]"} w-full overflow-hidden rounded-2xl border border-border ${
-                single ? "sm:col-span-2" : ""
-              }`}
-            />
-          ))}
-        </div>
+        {hasPhotos && (
+          <div className="mt-10">
+            <Carousel opts={{ align: "center" }} className="w-full">
+              <CarouselContent>
+                {room.photos.map((photo, i) => (
+                  <CarouselItem key={photo}>
+                    <Image
+                      src={`${BASE_PHOTOS}/${photo}`}
+                      fittingType="fill"
+                      alt={`${room.name} – Foto ${i + 1}`}
+                      style={imgStyle}
+                      className="aspect-[16/10] w-full overflow-hidden rounded-2xl border border-border"
+                    />
+                  </CarouselItem>
+                ))}
+              </CarouselContent>
+              {room.photos.length > 1 && (
+                <>
+                  <CarouselPrevious className="left-3" />
+                  <CarouselNext className="right-3" />
+                </>
+              )}
+            </Carousel>
+            {room.photos.length > 1 && (
+              <p className="mt-2 text-center text-xs text-muted-foreground">
+                {room.photos.length} Fotos – wische oder nutze die Pfeile
+              </p>
+            )}
+          </div>
+        )}
       </motion.div>
     </div>
   );

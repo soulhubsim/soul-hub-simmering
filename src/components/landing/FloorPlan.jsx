@@ -1,14 +1,19 @@
 import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ROOMS, BASE_PHOTOS, FLOOR_PLAN_URL } from "@/data/rooms";
 import { Image } from "@/components/ui/image";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselPrevious,
+  CarouselNext,
+} from "@/components/ui/carousel";
 
 export default function FloorPlan() {
   const navigate = useNavigate();
   const [hovered, setHovered] = useState(null);
-  const [popupIndex, setPopupIndex] = useState(0);
 
   const openRoom = (room) => {
     if (!room.noDetail && room.photos?.length) navigate(`/raum/${room.id}`);
@@ -79,7 +84,6 @@ export default function FloorPlan() {
                     }`}
                     onMouseEnter={() => {
                       if (interactive) {
-                        setPopupIndex(0);
                         handleEnter(room.id);
                       }
                     }}
@@ -116,44 +120,27 @@ export default function FloorPlan() {
                   transform: `translate(-50%, ${showBelow ? "0.75rem" : "calc(-100% - 0.75rem)"})`,
                 }}
               >
-                <div className="relative">
-                  <Image
-                    src={`${BASE_PHOTOS}/${active.photos[popupIndex]}`}
-                    fittingType="fill"
-                    alt={active.name}
-                    style={active.brighten ? { filter: "brightness(1.18) saturate(1.05)" } : undefined}
-                    className="aspect-[4/3] w-full border-b border-border"
-                  />
+                <Carousel opts={{ align: "center", dragFree: true }} className="w-full">
+                  <CarouselContent>
+                    {active.photos.map((photo, i) => (
+                      <CarouselItem key={photo}>
+                        <Image
+                          src={`${BASE_PHOTOS}/${photo}`}
+                          fittingType="fill"
+                          alt={`${active.name} – Foto ${i + 1}`}
+                          style={active.brighten ? { filter: "brightness(1.18) saturate(1.05)" } : undefined}
+                          className="aspect-[4/3] w-full border-b border-border"
+                        />
+                      </CarouselItem>
+                    ))}
+                  </CarouselContent>
                   {active.photos.length > 1 && (
                     <>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setPopupIndex((i) => (i - 1 + active.photos.length) % active.photos.length);
-                        }}
-                        className="absolute left-1 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-background/80 text-foreground shadow-sm hover:bg-background"
-                        aria-label="Vorheriges Foto"
-                      >
-                        <ChevronLeft className="h-4 w-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setPopupIndex((i) => (i + 1) % active.photos.length);
-                        }}
-                        className="absolute right-1 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-background/80 text-foreground shadow-sm hover:bg-background"
-                        aria-label="Nächstes Foto"
-                      >
-                        <ChevronRight className="h-4 w-4" />
-                      </button>
-                      <span className="absolute bottom-1 right-1 rounded-full bg-background/80 px-1.5 py-0.5 text-[10px] font-medium text-foreground">
-                        {popupIndex + 1}/{active.photos.length}
-                      </span>
+                      <CarouselPrevious className="left-1 h-6 w-6" />
+                      <CarouselNext className="right-1 h-6 w-6" />
                     </>
                   )}
-                </div>
+                </Carousel>
                 <div className="flex items-center justify-between px-3 py-2 text-sm font-semibold text-foreground">
                   <span>{active.short || active.name}</span>
                   {!active.noDetail && (
