@@ -19,15 +19,15 @@ import BookingCalendar from "@/components/booking/BookingCalendar";
 const ROOM_MAP = Object.fromEntries(ROOMS.map((r) => [r.id, r]));
 // Räume aufsteigend: Sprechzimmer 1–4, danach der Meeting- & Veranstaltungsraum.
 const SPRECH_PRICING = [
-  { label: "Stunde", price: "18€" },
-  { label: "Halber Tag (6 Std, 8–14 oder 14–20)", price: "65€" },
-  { label: "Ganzer Tag", price: "120€" },
+  { key: "hour", label: "Stunde", price: "18€", amount: 18, priceId: "" },
+  { key: "half", label: "Halber Tag (6 Std, 8–14 oder 14–20)", price: "65€", amount: 65, priceId: "" },
+  { key: "full", label: "Ganzer Tag", price: "120€", amount: 120, priceId: "" },
 ];
 const MEETING_PRICING = [
-  { label: "Stunde", price: "27€" },
-  { label: "Halber Tag", price: "90€" },
-  { label: "Ganzer Tag", price: "150€" },
-  { label: "Wochenende (Fr 12 – So 20)", price: "270€" },
+  { key: "hour", label: "Stunde", price: "27€", amount: 27, priceId: "" },
+  { key: "half", label: "Halber Tag", price: "90€", amount: 90, priceId: "" },
+  { key: "full", label: "Ganzer Tag", price: "150€", amount: 150, priceId: "" },
+  { key: "weekend", label: "Wochenende (Fr 12 – So 20)", price: "270€", amount: 270, priceId: "" },
 ];
 const BOOKABLE = [
   { id: "buero1", label: "Sprechzimmer 1", subtitle: "Heller Beratungsraum", pricing: SPRECH_PRICING },
@@ -74,6 +74,8 @@ export default function Buchen() {
   const [weekStart, setWeekStart] = useState(mondayOf(todayISO));
   const [start, setStart] = useState("09");
   const [end, setEnd] = useState("10");
+  const [tierKey, setTierKey] = useState("hour");
+  const [halfPeriod, setHalfPeriod] = useState("am");
   const [notes, setNotes] = useState("");
   const [weekBookings, setWeekBookings] = useState([]);
   const [loadingWeek, setLoadingWeek] = useState(false);
@@ -90,6 +92,23 @@ export default function Buchen() {
     return arr;
   }, [startNum]);
   const endNum = toNum(end) <= startNum ? startNum + 1 : toNum(end);
+
+  const tier = room.pricing.find((p) => p.key === tierKey) || room.pricing[0];
+  const computed = (() => {
+    if (tier.key === "hour") {
+      const hrs = Math.max(1, endNum - startNum);
+      return { start, end: String(endNum).padStart(2, "0"), total: tier.amount * hrs };
+    }
+    if (tier.key === "half") {
+      return halfPeriod === "am"
+        ? { start: "08", end: "14", total: tier.amount }
+        : { start: "14", end: "20", total: tier.amount };
+    }
+    if (tier.key === "full") return { start: "08", end: "20", total: tier.amount };
+    return { start: "12", end: "20", total: tier.amount };
+  })();
+  const cStartNum = toNum(computed.start);
+  const cEndNum = toNum(computed.end);
 
   const weekStartISO = toISO(weekStart);
 
@@ -110,6 +129,11 @@ export default function Buchen() {
   useEffect(() => {
     if (toNum(end) <= startNum) setEnd(String(startNum + 1).padStart(2, "0"));
   }, [start, startNum, end]);
+
+  useEffect(() => {
+    setTierKey("hour");
+    setHalfPeriod("am");
+  }, [roomId]);
 
   // week bookings (7 days, equality filters)
   useEffect(() => {
@@ -136,7 +160,7 @@ export default function Buchen() {
   const overlap = busy.some((b) => {
     const bs = toNum((b.start_time || "").slice(0, 2));
     const be = toNum((b.end_time || "").slice(0, 2));
-    return startNum < be && bs < endNum;
+    return cStartNum < be && bs < cEndNum;
   });
 
   const onSubmit = async (e) => {
@@ -155,29 +179,49 @@ export default function Buchen() {
       setError("Dieser Zeitraum ist bereits belegt. Bitte wähle eine andere Zeit.");
       return;
     }
+    if (!tier.priceId) {
+      setError("Für diesen Tarif ist die Stripe-Zahlung noch nicht eingerichtet.");
+      return;
+    }
+    if (cEndNum <= cStartNum) {
+      setError("Die Endzeit muss nach der Startzeit liegen.");
+      return;
+    }
+    if (overlap) {
+      setError("Dieser Zeitraum ist bereits belegt. Bitte wähle eine andere Zeit.");
+      return;
+    }
     setSubmitting(true);
     try {
+      const origin = window.location.origin;
+      const res = await base44.functions.invoke("create-checkout", {
+        priceId: tier.priceId,
+        successUrl: `${origin}/buchen`,
+        cancelUrl: `${origin}/buchen`,
+      });
+      const url = res?.data?.url;
+      if (!url) throw new Error("no checkout url");
       await base44.entities.RoomBooking.create({
         room_id: room.id,
         room_name: room.label,
         date: selectedDate,
-        start_time: start,
-        end_time: String(endNum).padStart(2, "0"),
+        start_time: computed.start,
+        end_time: computed.end,
         status: "confirmed",
-        notes: notes.trim(),
+        notes: [notes.trim(), tier.key === "weekend" ? "Wochenende (Fr 12 – So 20)" : ""]
+          .filter(Boolean)
+          .join(" — "),
       });
-      setSuccess("Buchung bestätigt! Wir freuen uns auf dich.");
-      setNotes("");
-      const w = await fetchWeek(weekStart);
-      setWeekBookings(w);
+      window.location.href = url;
     } catch (err) {
-      setError("Beim Speichern ist etwas schiefgelaufen. Bitte versuche es erneut.");
+      setError("Die Stripe-Zahlung konnte nicht gestartet werden. Bitte versuche es später erneut.");
     }
     setSubmitting(false);
   };
 
   const onSelectSlot = (rid, startHour) => {
     setRoomId(rid);
+    setTierKey("hour");
     const sh = String(startHour).padStart(2, "0");
     setStart(sh);
     setEnd(String(startHour + 1).padStart(2, "0"));
@@ -307,39 +351,98 @@ export default function Buchen() {
                 />
               </div>
 
-              {/* Time */}
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-2">
-                  <label htmlFor="start" className="flex items-center gap-2 text-sm font-semibold">
-                    <Clock className="h-4 w-4 text-primary" /> Von
-                  </label>
-                  <select
-                    id="start"
-                    value={start}
-                    onChange={(e) => setStart(e.target.value)}
-                    className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    {["08","09","10","11","12","13","14","15","16","17","18","19"].map((h) => (
-                      <option key={h} value={h}>{label(h)}</option>
-                    ))}
-                  </select>
-                </div>
-                <div className="space-y-2">
-                  <label htmlFor="end" className="flex items-center gap-2 text-sm font-semibold">
-                    <Clock className="h-4 w-4 text-primary" /> Bis
-                  </label>
-                  <select
-                    id="end"
-                    value={String(endNum).padStart(2, "0")}
-                    onChange={(e) => setEnd(e.target.value)}
-                    className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    {endOptions.map((h) => (
-                      <option key={h} value={h}>{label(h)}</option>
-                    ))}
-                  </select>
+              {/* Tarif wählen */}
+              <div className="space-y-3">
+                <label className="text-sm font-semibold">Tarif wählen</label>
+                <div className="grid gap-2.5">
+                  {room.pricing.map((p) => {
+                    const active = p.key === tier.key;
+                    return (
+                      <button
+                        type="button"
+                        key={p.key}
+                        onClick={() => setTierKey(p.key)}
+                        className={`flex items-center justify-between rounded-2xl border px-4 py-3 text-left transition ${
+                          active
+                            ? "border-primary bg-primary/5 ring-1 ring-primary"
+                            : "border-border hover:border-primary/40"
+                        }`}
+                      >
+                        <span className="text-sm font-medium">{p.label}</span>
+                        <span className="text-sm font-semibold text-primary">{p.price}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
+
+              {/* Zeit – nur bei Stundentarif */}
+              {tier.key === "hour" && (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <label htmlFor="start" className="flex items-center gap-2 text-sm font-semibold">
+                      <Clock className="h-4 w-4 text-primary" /> Von
+                    </label>
+                    <select
+                      id="start"
+                      value={start}
+                      onChange={(e) => setStart(e.target.value)}
+                      className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      {["08","09","10","11","12","13","14","15","16","17","18","19"].map((h) => (
+                        <option key={h} value={h}>{label(h)}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="space-y-2">
+                    <label htmlFor="end" className="flex items-center gap-2 text-sm font-semibold">
+                      <Clock className="h-4 w-4 text-primary" /> Bis
+                    </label>
+                    <select
+                      id="end"
+                      value={String(endNum).padStart(2, "0")}
+                      onChange={(e) => setEnd(e.target.value)}
+                      className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      {endOptions.map((h) => (
+                        <option key={h} value={h}>{label(h)}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              )}
+
+              {/* Halber Tag – Vormittag/Nachmittag */}
+              {tier.key === "half" && (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {[
+                    { k: "am", l: "Vormittag (8–14)" },
+                    { k: "pm", l: "Nachmittag (14–20)" },
+                  ].map((o) => (
+                    <button
+                      type="button"
+                      key={o.k}
+                      onClick={() => setHalfPeriod(o.k)}
+                      className={`rounded-2xl border px-4 py-3 text-sm font-medium transition ${
+                        halfPeriod === o.k
+                          ? "border-primary bg-primary/5 ring-1 ring-primary"
+                          : "border-border hover:border-primary/40"
+                      }`}
+                    >
+                      {o.l}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {/* Ganzer Tag / Wochenende Hinweis */}
+              {(tier.key === "full" || tier.key === "weekend") && (
+                <p className="rounded-2xl bg-secondary/60 px-4 py-3 text-sm text-muted-foreground">
+                  {tier.key === "full"
+                    ? "Ganzer Tag: 8–20 Uhr."
+                    : "Wochenende: Freitag 12 – Sonntag 20 Uhr. Bitte wähle den Freitag als Datum."}
+                </p>
+              )}
 
               {/* Notes */}
               <div className="space-y-2">
@@ -366,6 +469,11 @@ export default function Buchen() {
                   <CheckCircle2 className="h-5 w-5 shrink-0" /> {success}
                 </div>
               )}
+
+              <div className="flex items-center justify-between rounded-2xl bg-secondary/60 px-4 py-3">
+                <span className="text-sm text-muted-foreground">Gesamtbetrag</span>
+                <span className="font-display text-2xl font-semibold">{computed.total}€</span>
+              </div>
 
               <Button
                 type="submit"
