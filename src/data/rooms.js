@@ -7,15 +7,15 @@ export const FLOOR_PLAN_URL = `${BASE_PHOTOS}/ea061e090_Grundriss_gerade.jpg`;
 // Halbtags / ganzer Tag / 10er Block als Platzhalter – Beträge werden ergänzt.
 const SPRECH_PRICING = [
   { label: "Pro Stunde", price: "18 €" },
-  { label: "Halbtags", price: "–" },
-  { label: "Ganzer Tag", price: "–" },
-  { label: "10er Block", price: "–" },
+  { label: "Halbtags", price: "65 €" },
+  { label: "Ganzer Tag", price: "120 €" },
+  { label: "10er Block", price: "540 €" },
 ];
 const MEETING_PRICING = [
   { label: "Pro Stunde", price: "27 €" },
-  { label: "Halbtags", price: "–" },
-  { label: "Ganzer Tag", price: "–" },
-  { label: "10er Block", price: "–" },
+  { label: "Halbtags", price: "65 €" },
+  { label: "Ganzer Tag", price: "120 €" },
+  { label: "10er Block", price: "540 €" },
   { label: "Bis 35 Personen", price: "inkl." },
 ];
 

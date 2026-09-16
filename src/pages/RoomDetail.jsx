@@ -10,6 +10,7 @@ import {
   CarouselNext,
 } from "@/components/ui/carousel";
 import { ROOMS, BASE_PHOTOS } from "@/data/rooms";
+import PriceList from "@/components/booking/PriceList";
 
 export default function RoomDetail() {
   const { id } = useParams();
@@ -87,17 +88,15 @@ export default function RoomDetail() {
 
         {Array.isArray(room.pricing) && room.pricing.length > 0 && (
           <div className="mt-8 rounded-2xl border border-border bg-secondary/40 p-5">
-            <p className="text-sm font-semibold uppercase tracking-widest text-primary">Preise</p>
-            <dl className="mt-3 divide-y divide-border">
-              {room.pricing.map((tier) => (
-                <div key={tier.label} className="flex items-center justify-between py-2">
-                  <dt className="text-sm text-muted-foreground">{tier.label}</dt>
-                  <dd className="text-sm font-semibold text-foreground">{tier.price}</dd>
-                </div>
-              ))}
-            </dl>
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-semibold uppercase tracking-widest text-primary">Preise</p>
+              <span className="text-xs text-muted-foreground">Klick führt zur Buchung</span>
+            </div>
+            <div className="mt-2">
+              <PriceList pricing={room.pricing} />
+            </div>
             <p className="mt-3 text-xs text-muted-foreground">
-              Alle Preise zzgl. USt. – halb-/ganztagige Pakete und 10er Blöcke auf Anfrage.
+              Alle Preise zzgl. USt. – klicke auf eine Stufe, um direkt zur Buchung zu gelangen.
             </p>
           </div>
         )}

@@ -10,6 +10,7 @@ import {
   CarouselPrevious,
   CarouselNext,
 } from "@/components/ui/carousel";
+import PriceList from "@/components/booking/PriceList";
 
 export default function FloorPlan() {
   const navigate = useNavigate();
@@ -141,6 +142,11 @@ export default function FloorPlan() {
                     </>
                   )}
                 </Carousel>
+                {Array.isArray(active.pricing) && active.pricing.length > 0 && (
+                  <div className="px-3 py-1">
+                    <PriceList pricing={active.pricing} />
+                  </div>
+                )}
                 <div className="flex items-center justify-between px-3 py-2 text-sm font-semibold text-foreground">
                   <span>{active.short || active.name}</span>
                   {!active.noDetail && (
