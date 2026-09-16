@@ -18,12 +18,23 @@ import BookingCalendar from "@/components/booking/BookingCalendar";
 
 const ROOM_MAP = Object.fromEntries(ROOMS.map((r) => [r.id, r]));
 // Räume aufsteigend: Sprechzimmer 1–4, danach der Meeting- & Veranstaltungsraum.
+const SPRECH_PRICING = [
+  { label: "Stunde", price: "18€" },
+  { label: "Halber Tag (6 Std, 8–14 oder 14–20)", price: "65€" },
+  { label: "Ganzer Tag", price: "120€" },
+];
+const MEETING_PRICING = [
+  { label: "Stunde", price: "27€" },
+  { label: "Halber Tag", price: "90€" },
+  { label: "Ganzer Tag", price: "150€" },
+  { label: "Wochenende (Fr 12 – So 20)", price: "270€" },
+];
 const BOOKABLE = [
-  { id: "buero1", label: "Sprechzimmer 1", subtitle: "Heller Beratungsraum" },
-  { id: "buero2", label: "Sprechzimmer 2", subtitle: "Ruhiger Beratungsraum" },
-  { id: "buero3", label: "Sprechzimmer 3", subtitle: "Praxis & Behandlung" },
-  { id: "buero4", label: "Sprechzimmer 4", subtitle: "Flexibler Beratungsraum" },
-  { id: "meeting", label: "Meeting- & Veranstaltungsraum", subtitle: "Großzügiger Raum für Gruppen" },
+  { id: "buero1", label: "Sprechzimmer 1", subtitle: "Heller Beratungsraum", pricing: SPRECH_PRICING },
+  { id: "buero2", label: "Sprechzimmer 2", subtitle: "Ruhiger Beratungsraum", pricing: SPRECH_PRICING },
+  { id: "buero3", label: "Sprechzimmer 3", subtitle: "Praxis & Behandlung", pricing: SPRECH_PRICING },
+  { id: "buero4", label: "Sprechzimmer 4", subtitle: "Flexibler Beratungsraum", pricing: SPRECH_PRICING },
+  { id: "meeting", label: "Meeting- & Veranstaltungsraum", subtitle: "Großzügiger Raum für Gruppen", pricing: MEETING_PRICING },
 ];
 const roomPhoto = (id) => ROOM_MAP[id]?.photos?.[0];
 
@@ -272,6 +283,7 @@ export default function Buchen() {
                         <div className="min-w-0">
                           <div className="truncate text-sm font-semibold">{r.label}</div>
                           <div className="truncate text-xs text-muted-foreground">{r.subtitle}</div>
+                          <div className="mt-0.5 text-xs font-semibold text-primary">ab {r.pricing[0].price}/Std</div>
                         </div>
                       </button>
                     );
@@ -393,6 +405,17 @@ export default function Buchen() {
               <div className="p-6">
                 <h3 className="font-body text-xl font-semibold">{room.label}</h3>
                 <p className="mt-1 text-sm text-muted-foreground">{room.subtitle}</p>
+                <div className="mt-4">
+                  <p className="text-xs font-semibold uppercase tracking-widest text-primary">Preise</p>
+                  <ul className="mt-2 space-y-1.5 text-sm">
+                    {room.pricing.map((p) => (
+                      <li key={p.label} className="flex items-baseline justify-between gap-3">
+                        <span className="text-muted-foreground">{p.label}</span>
+                        <span className="font-semibold">{p.price}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
             </motion.div>
 
