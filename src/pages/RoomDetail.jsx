@@ -54,13 +54,6 @@ export default function RoomDetail() {
         </h1>
         <p className="mt-4 whitespace-pre-line text-lg text-muted-foreground">{room.description}</p>
 
-        {room.pricing && (
-          <div className="mt-6 rounded-2xl border border-border bg-secondary/40 p-4">
-            <p className="text-sm font-semibold uppercase tracking-widest text-primary">Preise</p>
-            <p className="mt-2 whitespace-pre-line text-muted-foreground">{room.pricing}</p>
-          </div>
-        )}
-
         {hasPhotos && (
           <div className="mt-10">
             <Carousel opts={{ align: "center" }} className="w-full">
@@ -89,6 +82,23 @@ export default function RoomDetail() {
                 {room.photos.length} Fotos – wische oder nutze die Pfeile
               </p>
             )}
+          </div>
+        )}
+
+        {Array.isArray(room.pricing) && room.pricing.length > 0 && (
+          <div className="mt-8 rounded-2xl border border-border bg-secondary/40 p-5">
+            <p className="text-sm font-semibold uppercase tracking-widest text-primary">Preise</p>
+            <dl className="mt-3 divide-y divide-border">
+              {room.pricing.map((tier) => (
+                <div key={tier.label} className="flex items-center justify-between py-2">
+                  <dt className="text-sm text-muted-foreground">{tier.label}</dt>
+                  <dd className="text-sm font-semibold text-foreground">{tier.price}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-3 text-xs text-muted-foreground">
+              Alle Preise zzgl. USt. – halb-/ganztagige Pakete und 10er Blöcke auf Anfrage.
+            </p>
           </div>
         )}
       </motion.div>

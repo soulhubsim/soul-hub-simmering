@@ -3,9 +3,21 @@ export const BASE_PHOTOS =
 
 export const FLOOR_PLAN_URL = `${BASE_PHOTOS}/ea061e090_Grundriss_gerade.jpg`;
 
-// Preise wie in der Buchung: Sprechzimmer 18 €/Std., Meeting- & Veranstaltungsraum 27 €/Std.
-const SPRECH_PRICE = "18 € / Stunde";
-const MEETING_PRICE = "27 € / Stunde (bis 35 Personen)";
+// Preise wie in der Buchung – Stufen: Stunde, Halbtags, ganzer Tag, 10er Block.
+// Halbtags / ganzer Tag / 10er Block als Platzhalter – Beträge werden ergänzt.
+const SPRECH_PRICING = [
+  { label: "Pro Stunde", price: "18 €" },
+  { label: "Halbtags", price: "–" },
+  { label: "Ganzer Tag", price: "–" },
+  { label: "10er Block", price: "–" },
+];
+const MEETING_PRICING = [
+  { label: "Pro Stunde", price: "27 €" },
+  { label: "Halbtags", price: "–" },
+  { label: "Ganzer Tag", price: "–" },
+  { label: "10er Block", price: "–" },
+  { label: "Bis 35 Personen", price: "inkl." },
+];
 
 // Coords auf dem Grundriss in Prozent (x, y, w, h) – oben-links Ursprung.
 // Fixe Positionen laut Lageplan-Screenshot.
@@ -14,7 +26,7 @@ export const ROOMS = [
     id: "buero3",
     short: "Sprechzimmer 3",
     name: "Sprechzimmer 3 – Praxis & Behandlung",
-    pricing: SPRECH_PRICE,
+    pricing: SPRECH_PRICING,
     description:
       "Dein eigener Praxisraum im Soul Hub – ruhig, hell und mit Charme. Ideal für Psychotherapie, Physiotherapie, Akupunktur, Massagen oder kleinere therapeutische Sitzungen.\n\nDie Behandlungsliege steht bereit, zwei gemütliche Wingchair-Sessel mit Kissen und ein kleiner Beistelltisch laden zum Verweilen und Beratungsgespräch ein. Du gestaltest den Raum völlig frei: als reine Praxis, mit integriertem Schreibtisch für die Administration zwischen den Terminen oder als Rückzugsoase für deine Kundschaft.\n\nVorteile auf einen Blick:\n• Perfekt für Psychotherapie, Massagen & Physiotherapie\n• Behandlungsliege, Sessel & Beistelltisch vorhanden\n• Integrierbarer Schreibtisch für die Organisation\n• Individuell umräum- und gestaltbar\n• Direkter Zugang zur großen Terrasse – frische Luft zwischen den Behandlungen\n• Großzügige Fenster, viel Tageslicht",
     brighten: true,
@@ -29,7 +41,7 @@ export const ROOMS = [
     id: "buero2",
     short: "Sprechzimmer 2",
     name: "Sprechzimmer 2 – Ruhiger Beratungsraum",
-    pricing: SPRECH_PRICE,
+    pricing: SPRECH_PRICING,
     description:
       "Ein ruhiger Raum, ideal für vertrauliche Einzelsitzungen in Therapie, Lebenssozialberatung und Coaching. Die natürliche, individuell gestaltbare Einrichtung schafft einen geschützten, warmen Rahmen für Gespräche.\n\nÜber die Glastür erreichst du direkt die Terrasse, um zwischen zwei Terminen kurz durchzuatmen.",
     photos: [
@@ -70,7 +82,7 @@ export const ROOMS = [
     id: "meeting",
     short: "Meeting- & Veranstaltungsraum",
     name: "Meeting- & Veranstaltungsraum – Gruppen & Events",
-    pricing: MEETING_PRICE,
+    pricing: MEETING_PRICING,
     description:
       "Großzügiger Raum für Gruppenformate, Workshops, Supervision oder mehrere Klient:innen parallel – ideal für Therapiegruppen, Selbsterfahrungsgruppen und Fortbildungen.\n\nWird auch als Gruppen- & Eventraum vermietet. Zugang zur Terrasse für eine kurze Pause zwischen zwei Terminen. In Zukunft wird hier eine Glastüre installiert, wodurch der Raum als eigenständiger Bereich zur Verfügung gestellt wird.",
     brighten: true,
@@ -86,7 +98,7 @@ export const ROOMS = [
     id: "buero1",
     short: "Sprechzimmer 1",
     name: "Sprechzimmer 1 – Heller Beratungsraum",
-    pricing: SPRECH_PRICE,
+    pricing: SPRECH_PRICING,
     description:
       "Hell und ruhig – der ideale Rahmen für Einzelsitzungen in Therapie, Lebenssozialberatung und Coaching. Große Fenster lassen viel Tageslicht herein, über die Glastür erreichst du direkt die Terrasse für eine kurze Pause.\n\nOb Psychotherapie, Lebenssozialberatung, psychologische Beratung oder Coaching: Du gestaltest den Raum nach deinen Bedürfnissen – als ruhige Rückzugsoase für deine Kundschaft oder als klassisches Beratungszimmer.",
     photos: [
@@ -129,7 +141,7 @@ export const ROOMS = [
     id: "buero4",
     short: "Sprechzimmer 4",
     name: "Sprechzimmer 4 – Flexibler Beratungsraum",
-    pricing: SPRECH_PRICE,
+    pricing: SPRECH_PRICING,
     description:
       "Flexibel nutzbarer Raum mit langem Tisch, Sessel und zwei Arbeitsplätzen – ideal für Beratungssettings, Coaching oder kleinere Therapieformate.\n\nOb als offener Beratungsraum für Einzelsitzungen in Lebenssozialberatung und Therapiebegleitung oder für kleinere Behandlungssettings: Du richtest den Raum nach deinem Angebot aus.",
     photos: ["8687c5c85_enhanced_image_102604.png"],
