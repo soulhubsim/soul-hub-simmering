@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { MapPin, Clock, Link2 } from "lucide-react";
+import { MapPin, Clock, Link2, Train, Footprints } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Image } from "@/components/ui/image";
 
@@ -53,7 +53,7 @@ export default function Location() {
                 <Clock className="mt-0.5 h-5 w-5 text-primary" />
                 <div>
                   <div className="font-medium">Öffnungszeiten</div>
-                  <div className="text-muted-foreground">Mo–Fr 8–20 Uhr · Fixe Praxisräume 24/7</div>
+                  <div className="text-muted-foreground">Mo–Fr 8–20 Uhr · fixe und flexible Praxisräume jederzeit buchbar</div>
                 </div>
               </div>
               <div className="flex items-start gap-3">
@@ -69,6 +69,62 @@ export default function Location() {
               <a href="#kontakt">Termin für eine Führung vereinbaren</a>
             </Button>
           </motion.div>
+        </div>
+
+        <div className="mt-14 grid gap-6 md:grid-cols-2">
+          <div className="overflow-hidden rounded-[2rem] border border-border bg-card shadow-sm">
+            <iframe
+              title="Lageplan: U-Bahn Zippererstraße zum Soul Hub"
+              src="https://www.openstreetmap.org/export/embed.html?bbox=16.408%2C48.1778%2C16.415%2C48.1808&layer=mapnik&marker=48.1790%2C16.4117"
+              className="h-80 w-full border-0 md:h-full"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+          </div>
+
+          <div className="flex flex-col justify-center rounded-[2rem] border border-border bg-card p-7 shadow-sm md:p-9">
+            <p className="text-sm font-semibold uppercase tracking-widest text-primary">Anreise</p>
+            <h3 className="mt-2 font-body text-2xl font-semibold tracking-tight md:text-3xl">
+              U3 direkt – Zentrum in 10 Minuten.
+            </h3>
+            <p className="mt-3 text-muted-foreground">
+              Der Soul Hub liegt nur wenige Schritte von der U-Bahn-Station
+              Zippererstraße (U3) entfernt – ideal für dich und deine Klient:innen.
+            </p>
+
+            <div className="mt-6 space-y-4">
+              <div className="flex items-start gap-3">
+                <Train className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+                <div>
+                  <div className="font-medium">U-Bahn Zippererstraße (U3)</div>
+                  <div className="text-muted-foreground">ca. 2 Min. Fußweg zum Soul Hub</div>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <Footprints className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+                <div>
+                  <div className="font-medium">Mit der U3 zum Stephansplatz</div>
+                  <div className="text-muted-foreground">ca. 10 Min. – mitten ins Zentrum</div>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <Clock className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+                <div>
+                  <div className="font-medium"> Weitere Haltestellen</div>
+                  <div className="text-muted-foreground">U-Bahn, Bim & Bus in Gehweite</div>
+                </div>
+              </div>
+            </div>
+
+            <a
+              href="https://www.openstreetmap.org/?mlat=48.1790&mlon=16.4117#map=17/48.1790/16.4117"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-6 inline-block text-sm font-medium text-primary hover:underline"
+            >
+              Größere Karte anzeigen →
+            </a>
+          </div>
         </div>
       </div>
     </section>
