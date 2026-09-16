@@ -413,7 +413,235 @@ export default function Buchen() {
 
         {mode === "single" ? (
           <div className="mt-12 grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
-...
+            {/* Buchungsformular */}
+            <form
+              ref={formRef}
+              onSubmit={onSubmit}
+              className="rounded-3xl border border-border bg-card p-6 shadow-sm md:p-8"
+            >
+              <h2 className="font-body text-2xl tracking-tight">Deine Buchung</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Sprechzimmer, Datum & Tarif wählen – wir bestätigen sofort.
+              </p>
+
+              {/* Raum */}
+              <div className="mt-6">
+                <label className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Sprechzimmer
+                </label>
+                <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                  {BOOKABLE.map((r) => (
+                    <button
+                      key={r.id}
+                      type="button"
+                      onClick={() => setRoomId(r.id)}
+                      className={`rounded-2xl border px-4 py-3 text-left transition ${
+                        roomId === r.id
+                          ? "border-primary bg-primary/5"
+                          : "border-border hover:border-primary/40"
+                      }`}
+                    >
+                      <div className="text-sm font-semibold">{r.label}</div>
+                      <div className="text-xs text-muted-foreground">{r.subtitle}</div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Datum */}
+              <div className="mt-6">
+                <label className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Datum
+                </label>
+                <div className="mt-2 flex items-center gap-2">
+                  <CalendarDays className="h-4 w-4 text-muted-foreground" />
+                  <Input
+                    type="date"
+                    value={selectedDate}
+                    onChange={onDateInput}
+                    min={todayISO}
+                    className="max-w-[200px]"
+                  />
+                </div>
+              </div>
+
+              {/* Tarif */}
+              <div className="mt-6">
+                <label className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Tarif
+                </label>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {room.pricing.map((p) => (
+                    <button
+                      key={p.key}
+                      type="button"
+                      onClick={() => setTierKey(p.key)}
+                      className={`rounded-full border px-4 py-1.5 text-sm font-medium transition ${
+                        tierKey === p.key
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-border hover:border-primary/40"
+                      }`}
+                    >
+                      {p.label} · {p.price}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Zeit – nur bei Stundentakt wählbar */}
+              {tier.key === "hour" && (
+                <div className="mt-6 grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                      Von
+                    </label>
+                    <select
+                      value={start}
+                      onChange={(e) => setStart(e.target.value)}
+                      className="mt-2 h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm"
+                    >
+                      {Array.from({ length: 13 }, (_, i) => i + 8).map((h) => (
+                        <option key={h} value={String(h).padStart(2, "0")}>
+                          {String(h).padStart(2, "0")}:00
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                      Bis
+                    </label>
+                    <select
+                      value={end}
+                      onChange={(e) => setEnd(e.target.value)}
+                      className="mt-2 h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm"
+                    >
+                      {endOptions.map((h) => (
+                        <option key={h} value={h}>
+                          {h}:00
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              )}
+
+              {tier.key === "half" && (
+                <div className="mt-6">
+                  <label className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                    Zeitraum
+                  </label>
+                  <div className="mt-2 flex gap-2">
+                    {[
+                      { k: "am", t: "Vormittag (08–14)" },
+                      { k: "pm", t: "Nachmittag (14–20)" },
+                    ].map((o) => (
+                      <button
+                        key={o.k}
+                        type="button"
+                        onClick={() => setHalfPeriod(o.k)}
+                        className={`rounded-full border px-4 py-1.5 text-sm font-medium transition ${
+                          halfPeriod === o.k
+                            ? "border-primary bg-primary text-primary-foreground"
+                            : "border-border hover:border-primary/40"
+                        }`}
+                      >
+                        {o.t}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Notiz */}
+              <div className="mt-6">
+                <label className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Notiz (optional)
+                </label>
+                <Textarea
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  rows={3}
+                  placeholder="z. B. Anliegen oder Anzahl Personen"
+                  className="mt-2"
+                />
+              </div>
+
+              {overlap && (
+                <p className="mt-4 rounded-xl bg-destructive/10 px-4 py-2 text-sm text-destructive">
+                  Dieser Zeitraum ist bereits belegt. Bitte wähle eine andere Zeit.
+                </p>
+              )}
+              {error && (
+                <p className="mt-4 rounded-xl bg-destructive/10 px-4 py-2 text-sm text-destructive">
+                  {error}
+                </p>
+              )}
+              {success && (
+                <p className="mt-4 flex items-center gap-2 rounded-xl bg-primary/10 px-4 py-2 text-sm text-primary">
+                  <CheckCircle2 className="h-4 w-4" /> {success}
+                </p>
+              )}
+
+              <Button
+                type="submit"
+                disabled={submitting || overlap}
+                className="mt-6 w-full"
+                size="lg"
+              >
+                {submitting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" /> wird gespeichert…
+                  </>
+                ) : (
+                  <>Buchung bestätigen — {computed.total}€</>
+                )}
+              </Button>
+            </form>
+
+            {/* Zimmer-Vorschau */}
+            <aside className="rounded-3xl border border-border bg-card p-6 shadow-sm md:p-8">
+              {roomPhoto(room.id) ? (
+                <div className="overflow-hidden rounded-2xl">
+                  <Image
+                    src={roomPhoto(room.id)}
+                    alt={room.label}
+                    className="aspect-[4/3] w-full"
+                  />
+                </div>
+              ) : (
+                <div className="flex aspect-[4/3] w-full items-center justify-center rounded-2xl bg-muted text-sm text-muted-foreground">
+                  Kein Bild
+                </div>
+              )}
+              <h3 className="mt-5 font-body text-xl tracking-tight">{room.label}</h3>
+              <p className="text-sm text-muted-foreground">{room.subtitle}</p>
+
+              <dl className="mt-6 space-y-3 text-sm">
+                <div className="flex items-center justify-between">
+                  <dt className="text-muted-foreground">Datum</dt>
+                  <dd className="font-medium">{fmtDate(selectedDate)}</dd>
+                </div>
+                <div className="flex items-center justify-between">
+                  <dt className="flex items-center gap-1.5 text-muted-foreground">
+                    <Clock className="h-3.5 w-3.5" /> Zeit
+                  </dt>
+                  <dd className="font-medium">
+                    {computed.start}:00 – {computed.end}:00
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between">
+                  <dt className="text-muted-foreground">Tarif</dt>
+                  <dd className="font-medium">{tier.label}</dd>
+                </div>
+                <div className="mt-2 border-t border-border pt-3 flex items-center justify-between">
+                  <dt className="text-sm text-muted-foreground">Gesamt</dt>
+                  <dd className="font-body text-2xl font-semibold text-primary">
+                    {computed.total}€
+                  </dd>
+                </div>
+              </dl>
+            </aside>
           </div>
         ) : (
           <div className="mx-auto mt-12 max-w-2xl">
