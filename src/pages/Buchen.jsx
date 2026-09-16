@@ -179,10 +179,6 @@ export default function Buchen() {
       setError("Dieser Zeitraum ist bereits belegt. Bitte wähle eine andere Zeit.");
       return;
     }
-    if (!tier.priceId) {
-      setError("Für diesen Tarif ist die Stripe-Zahlung noch nicht eingerichtet.");
-      return;
-    }
     if (cEndNum <= cStartNum) {
       setError("Die Endzeit muss nach der Startzeit liegen.");
       return;
@@ -192,29 +188,41 @@ export default function Buchen() {
       return;
     }
     setSubmitting(true);
+    const bookingData = {
+      room_id: room.id,
+      room_name: room.label,
+      date: selectedDate,
+      start_time: computed.start,
+      end_time: computed.end,
+      status: "confirmed",
+      notes: [notes.trim(), tier.key === "weekend" ? "Wochenende (Fr 12 – So 20)" : ""]
+        .filter(Boolean)
+        .join(" — "),
+    };
     try {
-      const origin = window.location.origin;
-      const res = await base44.functions.invoke("create-checkout", {
-        priceId: tier.priceId,
-        successUrl: `${origin}/buchen`,
-        cancelUrl: `${origin}/buchen`,
-      });
-      const url = res?.data?.url;
-      if (!url) throw new Error("no checkout url");
-      await base44.entities.RoomBooking.create({
-        room_id: room.id,
-        room_name: room.label,
-        date: selectedDate,
-        start_time: computed.start,
-        end_time: computed.end,
-        status: "confirmed",
-        notes: [notes.trim(), tier.key === "weekend" ? "Wochenende (Fr 12 – So 20)" : ""]
-          .filter(Boolean)
-          .join(" — "),
-      });
-      window.location.href = url;
+      // Stripe-Checkout, sobald eine Price ID hinterlegt ist (Builder-Plan + verbundenes Stripe nötig)
+      if (tier.priceId) {
+        const origin = window.location.origin;
+        const res = await base44.functions.invoke("create-checkout", {
+          priceId: tier.priceId,
+          successUrl: `${origin}/buchen`,
+          cancelUrl: `${origin}/buchen`,
+        });
+        const url = res?.data?.url;
+        if (url) {
+          await base44.entities.RoomBooking.create(bookingData);
+          window.location.href = url;
+          return;
+        }
+      }
+      // Noch nicht eingerichtet: direkte Buchung (bestehender Ablauf)
+      await base44.entities.RoomBooking.create(bookingData);
+      setSuccess("Buchung bestätigt! Wir freuen uns auf dich.");
+      setNotes("");
+      const w = await fetchWeek(weekStart);
+      setWeekBookings(w);
     } catch (err) {
-      setError("Die Stripe-Zahlung konnte nicht gestartet werden. Bitte versuche es später erneut.");
+      setError("Beim Speichern ist etwas schiefgelaufen. Bitte versuche es erneut.");
     }
     setSubmitting(false);
   };
