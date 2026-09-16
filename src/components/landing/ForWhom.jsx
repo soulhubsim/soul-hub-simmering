@@ -15,7 +15,7 @@ export default function ForWhom() {
       <div className="mx-auto max-w-7xl px-5">
         <div className="max-w-2xl">
           <p className="text-sm font-semibold uppercase tracking-widest text-primary">Für wen</p>
-          <h2 className="mt-3 font-display text-4xl leading-tight tracking-tight md:text-5xl text-balance">
+          <h2 className="mt-3 font-body text-4xl leading-tight tracking-tight md:text-5xl text-balance">
             Ein Raum für alle, die Menschen begleiten.
           </h2>
           <p className="mt-5 text-lg leading-relaxed text-muted-foreground">

@@ -20,7 +20,7 @@ export default function Hero() {
               <span className="h-2 w-2 rounded-full bg-accent" />
               Neueröffnung, Simmeringer Hauptstraße 56/6 · Wien 1110
             </span>
-            <h1 className="mt-6 font-display text-5xl leading-[1.05] tracking-tight text-foreground sm:text-6xl md:text-7xl">
+            <h1 className="mt-6 font-body text-5xl leading-[1.05] tracking-tight text-foreground sm:text-6xl md:text-7xl">
               Ein Zuhause für deine&nbsp;<span className="text-primary">Praxis</span>.
             </h1>
             <p className="mt-6 max-w-md text-lg leading-relaxed text-muted-foreground">

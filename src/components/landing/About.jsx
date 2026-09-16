@@ -34,7 +34,7 @@ export default function About() {
       <div className="mx-auto max-w-7xl px-5">
         <div className="max-w-2xl">
           <p className="text-sm font-semibold uppercase tracking-widest text-primary">Über den Space</p>
-          <h2 className="mt-3 font-display text-4xl leading-tight tracking-tight md:text-5xl text-balance">
+          <h2 className="mt-3 font-body text-4xl leading-tight tracking-tight md:text-5xl text-balance">
             Mehr als ein Raum – ein Ort zum Ankommen.
           </h2>
           <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
@@ -60,7 +60,7 @@ export default function About() {
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                 <v.icon className="h-6 w-6" />
               </div>
-              <h3 className="mt-5 font-display text-2xl font-semibold">{v.title}</h3>
+              <h3 className="mt-5 font-body text-2xl font-semibold">{v.title}</h3>
               <p className="mt-2 leading-relaxed text-muted-foreground">{v.text}</p>
             </motion.div>
           ))}

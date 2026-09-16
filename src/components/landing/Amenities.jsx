@@ -27,7 +27,7 @@ export default function Amenities() {
       <div className="mx-auto max-w-7xl px-5">
         <div className="max-w-2xl">
           <p className="text-sm font-semibold uppercase tracking-widest text-primary">Ausstattung</p>
-          <h2 className="mt-3 font-display text-4xl leading-tight tracking-tight md:text-5xl text-balance">
+          <h2 className="mt-3 font-body text-4xl leading-tight tracking-tight md:text-5xl text-balance">
             Alles, was ein gutes Setting braucht.
           </h2>
         </div>

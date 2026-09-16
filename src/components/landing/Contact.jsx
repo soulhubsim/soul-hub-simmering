@@ -24,7 +24,7 @@ export default function Contact() {
           className="rounded-[2rem] border border-border bg-card p-8 shadow-sm md:p-12"
         >
           <p className="text-sm font-semibold uppercase tracking-widest text-primary">Kontakt</p>
-          <h2 className="mt-3 font-display text-4xl leading-tight tracking-tight md:text-5xl text-balance">
+          <h2 className="mt-3 font-body text-4xl leading-tight tracking-tight md:text-5xl text-balance">
             Lern uns kennen – wir melden uns.
           </h2>
           <p className="mt-4 text-muted-foreground">

@@ -210,7 +210,7 @@ export default function Buchen() {
       <main className="mx-auto max-w-7xl px-5 py-12 md:py-16">
         <div className="max-w-2xl">
           <p className="text-sm font-semibold uppercase tracking-widest text-primary">Buchung</p>
-          <h1 className="mt-3 font-display text-4xl leading-tight tracking-tight md:text-5xl text-balance">
+          <h1 className="mt-3 font-body text-4xl leading-tight tracking-tight md:text-5xl text-balance">
             Sprechzimmer für dein Setting sichern.
           </h1>
           <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
@@ -391,14 +391,14 @@ export default function Buchen() {
                 )}
               </div>
               <div className="p-6">
-                <h3 className="font-display text-xl font-semibold">{room.label}</h3>
+                <h3 className="font-body text-xl font-semibold">{room.label}</h3>
                 <p className="mt-1 text-sm text-muted-foreground">{room.subtitle}</p>
               </div>
             </motion.div>
 
             {/* Occupied slots for the selected room */}
             <div className="rounded-3xl border border-border bg-card p-6 shadow-sm">
-              <h3 className="font-display text-lg font-semibold">
+              <h3 className="font-body text-lg font-semibold">
                 Belegung am {fmtDate(selectedDate)}
               </h3>
               {busy.length === 0 && !loadingWeek ? (

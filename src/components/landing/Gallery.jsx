@@ -22,7 +22,7 @@ export default function Gallery() {
         <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-xl">
             <p className="text-sm font-semibold uppercase tracking-widest text-primary">Unsere Räume</p>
-            <h2 className="mt-3 font-display text-4xl leading-tight tracking-tight md:text-5xl text-balance">
+            <h2 className="mt-3 font-body text-4xl leading-tight tracking-tight md:text-5xl text-balance">
               Hell, freundlich, flexibel – ein erster Rundgang.
             </h2>
           </div>

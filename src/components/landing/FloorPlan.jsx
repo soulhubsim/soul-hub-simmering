@@ -38,7 +38,7 @@ export default function FloorPlan() {
       <div className="mx-auto max-w-5xl px-5">
         <div className="max-w-xl">
           <p className="text-sm font-semibold uppercase tracking-widest text-primary">Lageplan</p>
-          <h2 className="mt-3 font-display text-4xl leading-tight tracking-tight md:text-5xl text-balance">
+          <h2 className="mt-3 font-body text-4xl leading-tight tracking-tight md:text-5xl text-balance">
             Erkunde jeden Raum – fahr über einen Bereich und klick dich durch.
           </h2>
         </div>

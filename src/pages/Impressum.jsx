@@ -20,13 +20,13 @@ export default function Impressum() {
 
       <main className="mx-auto max-w-3xl px-5 py-14 md:py-20">
         <p className="text-sm font-semibold uppercase tracking-widest text-primary">Impressum</p>
-        <h1 className="mt-3 font-display text-4xl leading-tight tracking-tight md:text-5xl text-balance">
+        <h1 className="mt-3 font-body text-4xl leading-tight tracking-tight md:text-5xl text-balance">
           Impressum &amp; rechtliche Hinweise
         </h1>
 
         <div className="mt-10 space-y-10 text-foreground">
           <section>
-            <h2 className="font-display text-2xl font-semibold">Diensteanbieter:in</h2>
+            <h2 className="font-body text-2xl font-semibold">Diensteanbieter:in</h2>
             <address className="mt-4 not-italic leading-relaxed text-muted-foreground">
               Gernot &bdquo;Geko Richter&ldquo; Klopcic<br />
               Simmeringer Hauptstraße 56/6<br />
@@ -36,7 +36,7 @@ export default function Impressum() {
           </section>
 
           <section>
-            <h2 className="font-display text-2xl font-semibold">Kontakt</h2>
+            <h2 className="font-body text-2xl font-semibold">Kontakt</h2>
             <div className="mt-4 space-y-1 leading-relaxed text-muted-foreground">
               <div>E-Mail: <a href="mailto:office@soulhubsimmering.at" className="text-primary underline-offset-4 hover:underline">office@soulhubsimmering.at</a></div>
               <div>Telefon: [bitte ergänzen]</div>
@@ -44,7 +44,7 @@ export default function Impressum() {
           </section>
 
           <section>
-            <h2 className="font-display text-2xl font-semibold">Unternehmensgegenstand</h2>
+            <h2 className="font-body text-2xl font-semibold">Unternehmensgegenstand</h2>
             <p className="mt-4 leading-relaxed text-muted-foreground">
               Vermietung von Praxis-, Behandlungs- und Beratungsräumen sowie
               Veranstaltungsräumen in Wien. Sofern vorhanden: UID-Nummer und
@@ -53,14 +53,14 @@ export default function Impressum() {
           </section>
 
           <section>
-            <h2 className="font-display text-2xl font-semibold">Verantwortlich für den Inhalt</h2>
+            <h2 className="font-body text-2xl font-semibold">Verantwortlich für den Inhalt</h2>
             <p className="mt-4 leading-relaxed text-muted-foreground">
               Gernot &bdquo;Geko Richter&ldquo; Klopcic, Anschrift wie oben angegeben.
             </p>
           </section>
 
           <section>
-            <h2 className="font-display text-2xl font-semibold">Haftung für Inhalte</h2>
+            <h2 className="font-body text-2xl font-semibold">Haftung für Inhalte</h2>
             <p className="mt-4 leading-relaxed text-muted-foreground">
               Als Diensteanbieter:in sind wir gemäß § 5 Abs. 1 ECG für eigene
               Inhalte auf diesen Seiten nach den allgemeinen Gesetzen
@@ -72,7 +72,7 @@ export default function Impressum() {
           </section>
 
           <section>
-            <h2 className="font-display text-2xl font-semibold">Haftung für Links</h2>
+            <h2 className="font-body text-2xl font-semibold">Haftung für Links</h2>
             <p className="mt-4 leading-relaxed text-muted-foreground">
               Unser Angebot enthält Links zu externen Websites Dritter, auf
               deren Inhalte wir keinen Einfluss haben. Für die Inhalte der
@@ -84,7 +84,7 @@ export default function Impressum() {
           </section>
 
           <section>
-            <h2 className="font-display text-2xl font-semibold">Urheberrecht</h2>
+            <h2 className="font-body text-2xl font-semibold">Urheberrecht</h2>
             <p className="mt-4 leading-relaxed text-muted-foreground">
               Die durch die Seitenbetreiber:in erstellten Inhalte und Werke
               unterliegen dem österreichischen Urheberrecht. Beiträge Dritter
@@ -96,7 +96,7 @@ export default function Impressum() {
           </section>
 
           <section>
-            <h2 className="font-display text-2xl font-semibold">Streitbeilegung</h2>
+            <h2 className="font-body text-2xl font-semibold">Streitbeilegung</h2>
             <p className="mt-4 leading-relaxed text-muted-foreground">
               Die Europäische Kommission stellt eine Plattform zur
               Online-Streitbeilegung (OS) bereit:

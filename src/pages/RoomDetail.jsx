@@ -42,7 +42,7 @@ export default function RoomDetail() {
         <p className="text-sm font-semibold uppercase tracking-widest text-primary">
           Raum an der Simmeringer Hauptstraße 56/6
         </p>
-        <h1 className="mt-2 font-display text-4xl leading-tight tracking-tight md:text-5xl text-balance">
+        <h1 className="mt-2 font-body text-4xl leading-tight tracking-tight md:text-5xl text-balance">
           {room.name}
         </h1>
         <p className="mt-4 whitespace-pre-line text-lg text-muted-foreground">{room.description}</p>

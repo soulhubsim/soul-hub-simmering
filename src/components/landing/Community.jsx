@@ -19,7 +19,7 @@ export default function Community() {
             transition={{ duration: 0.6 }}>
             
             <p className="text-sm font-semibold uppercase tracking-widest text-primary">Community</p>
-            <h2 className="mt-3 font-display text-4xl leading-tight tracking-tight md:text-5xl text-balance">
+            <h2 className="mt-3 font-body text-4xl leading-tight tracking-tight md:text-5xl text-balance">
               Mehr als ein Raum – ein Netzwerk.
             </h2>
             <p className="mt-5 text-lg leading-relaxed text-muted-foreground">Soul Hub soll der Ort werden, an dem sich Therapeut:innen und Berater:innen aus Wien und der Simmeringer Hauptstraße 56/6 treffen: bei offenen Austausch-Abenden, gemeinsamen Fortbildungen oder einfach beim Kaffee in der Küche. 

@@ -33,7 +33,7 @@ export default function Location() {
             transition={{ duration: 0.6, delay: 0.1 }}
           >
             <p className="text-sm font-semibold uppercase tracking-widest text-primary">Standort</p>
-            <h2 className="mt-3 font-display text-4xl leading-tight tracking-tight md:text-5xl text-balance">
+            <h2 className="mt-3 font-body text-4xl leading-tight tracking-tight md:text-5xl text-balance">
               An der Simmeringer Hauptstraße 56/6, gut erreichbar.
             </h2>
             <p className="mt-5 text-lg leading-relaxed text-muted-foreground">

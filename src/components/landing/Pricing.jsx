@@ -35,7 +35,7 @@ export default function Pricing() {
       <div className="mx-auto max-w-7xl px-5">
         <div className="max-w-2xl">
           <p className="text-sm font-semibold uppercase tracking-widest text-primary">Preise</p>
-          <h2 className="mt-3 font-display text-4xl leading-tight tracking-tight md:text-5xl text-balance">
+          <h2 className="mt-3 font-body text-4xl leading-tight tracking-tight md:text-5xl text-balance">
             Faire Modelle – von der einzelnen Sitzung bis zur festen Praxis.
           </h2>
           <p className="mt-4 text-muted-foreground">
@@ -62,7 +62,7 @@ export default function Pricing() {
                   Beliebt
                 </span>
               )}
-              <h3 className="font-display text-2xl font-semibold">{p.name}</h3>
+              <h3 className="font-body text-2xl font-semibold">{p.name}</h3>
               <p className={`mt-1 text-sm ${p.highlight ? "text-primary-foreground/80" : "text-muted-foreground"}`}>
                 {p.tagline}
               </p>
