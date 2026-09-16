@@ -164,29 +164,29 @@ export default function BookingCalendar({
 
       {/* Week navigation + day strip */}
       <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={onPrevWeek}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+            className="flex h-7 w-7 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary"
             aria-label="Vorige Woche"
           >
-            <ChevronLeft className="h-4 w-4" />
+            <ChevronLeft className="h-3.5 w-3.5" />
           </button>
-          <span className="min-w-[64px] text-center text-sm font-semibold">
+          <span className="min-w-[44px] text-center text-xs font-semibold">
             KW {kw}
           </span>
           <button
             type="button"
             onClick={onNextWeek}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+            className="flex h-7 w-7 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary"
             aria-label="Nächste Woche"
           >
-            <ChevronRight className="h-4 w-4" />
+            <ChevronRight className="h-3.5 w-3.5" />
           </button>
         </div>
 
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-1">
           {days.map((dt, i) => {
             const ds = toISO(dt);
             const active = ds === selectedDate;
@@ -196,20 +196,20 @@ export default function BookingCalendar({
                 key={ds}
                 type="button"
                 onClick={() => onSelectDate(ds)}
-                className={`flex w-12 flex-col items-center rounded-2xl border px-1 py-2 transition ${
+                className={`flex w-9 flex-col items-center rounded-lg border px-0.5 py-1 transition ${
                   active
                     ? "border-primary bg-primary text-primary-foreground"
                     : "border-border bg-card hover:border-primary/40"
                 }`}
               >
                 <span
-                  className={`text-[11px] font-medium ${
+                  className={`text-[10px] font-medium leading-none ${
                     active ? "text-primary-foreground/80" : "text-muted-foreground"
                   }`}
                 >
                   {DOW[i]}
                 </span>
-                <span className="text-sm font-semibold leading-tight">
+                <span className="mt-0.5 text-xs font-semibold leading-none">
                   {dt.getDate()}
                 </span>
                 {isToday && !active && (
@@ -226,7 +226,7 @@ export default function BookingCalendar({
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="mx-auto mt-5 max-w-3xl overflow-x-auto rounded-3xl border border-border bg-card p-4 shadow-sm md:p-5"
+        className="mt-5 w-full overflow-x-auto rounded-3xl border border-border bg-card p-4 shadow-sm md:p-5"
       >
         <div
           className="min-w-[640px] select-none"
@@ -260,7 +260,7 @@ export default function BookingCalendar({
                   return (
                     <div
                       key={r.id}
-                      className="flex h-9 items-center justify-center rounded-lg bg-secondary text-xs font-medium text-secondary-foreground"
+                      className="flex h-7 items-center justify-center rounded-md bg-secondary text-[11px] font-medium text-secondary-foreground"
                       title={`${occ.start_time}–${occ.end_time} belegt`}
                     >
                       {occ.start_time}–{occ.end_time}
@@ -272,7 +272,7 @@ export default function BookingCalendar({
                   return (
                     <div
                       key={r.id}
-                      className="h-9 rounded-lg bg-primary/80"
+                      className="h-7 rounded-md bg-primary/80"
                       title={`${own.start}:00–${own.end}:00 gewählt`}
                     />
                   );
@@ -284,7 +284,7 @@ export default function BookingCalendar({
                     data-room={r.id}
                     data-hour={h}
                     onPointerDown={(e) => startDrag(e, r.id, h)}
-                    className={`flex h-9 cursor-pointer items-center justify-center rounded-lg border text-xs font-medium transition ${
+                    className={`flex h-7 cursor-pointer items-center justify-center rounded-md border text-[11px] font-medium transition ${
                       sel
                         ? "border-primary bg-primary text-primary-foreground"
                         : "border-primary/20 bg-primary/5 text-primary/70 hover:bg-primary/15 hover:text-primary"

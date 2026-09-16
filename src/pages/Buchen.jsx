@@ -227,7 +227,7 @@ export default function Buchen() {
           onAddSelection={addSelection}
         />
 
-        <div className="mx-auto mt-12 max-w-2xl">
+        <div className="mt-12">
           <MultiSummary
             selections={multi}
             onRemove={removeSelection}
