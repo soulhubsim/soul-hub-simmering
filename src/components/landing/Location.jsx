@@ -1,9 +1,15 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { MapPin, Clock, Train, Footprints, ExternalLink } from "lucide-react";
+import { MapPin, Clock, Train, Footprints, ExternalLink, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Image } from "@/components/ui/image";
 import RouteMap from "@/components/landing/RouteMap";
 
+const BASE = "https://media.base44.com/images/public/6a900c13ae6a04eb84ed43fd";
+
 export default function Location() {
+  const [view, setView] = useState("map");
+
   return (
     <section id="standort" className="bg-background py-20 md:py-28">
       <div className="mx-auto max-w-7xl px-5">
@@ -25,8 +31,32 @@ export default function Location() {
           transition={{ duration: 0.6 }}
           className="mt-10 overflow-hidden rounded-[2rem] border border-border bg-card shadow-sm md:grid md:grid-cols-2"
         >
-          <div className="h-[380px] w-full md:h-[540px]">
-            <RouteMap />
+          <div className="relative h-[380px] w-full md:h-[540px]">
+            {view === "map" ? (
+              <RouteMap />
+            ) : (
+              <Image
+                src={`${BASE}/0a91d8f60_enhanced_image_101433.png`}
+                fittingType="fill"
+                alt="Außenansicht – Soul Hub, Simmeringer Hauptstraße 56/6"
+                className="h-full w-full"
+              />
+            )}
+
+            <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-background/90 px-2.5 py-1 text-[11px] font-medium shadow-sm backdrop-blur">
+              <span className={view === "map" ? "text-foreground" : "text-muted-foreground"}>Karte</span>
+              <span className="text-border">·</span>
+              <span className={view === "photo" ? "text-foreground" : "text-muted-foreground"}>Außenansicht</span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setView((v) => (v === "map" ? "photo" : "map"))}
+              aria-label={view === "map" ? "Außenansicht zeigen" : "Karte zeigen"}
+              className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full border border-border bg-background/90 text-foreground shadow-sm backdrop-blur transition hover:border-primary hover:text-primary"
+            >
+              {view === "map" ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+            </button>
           </div>
 
           <div className="flex flex-col justify-center p-7 md:p-10">
