@@ -43,7 +43,7 @@ export default function Location() {
               />
             )}
 
-            <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-background/90 px-2.5 py-1 text-[11px] font-medium shadow-sm backdrop-blur">
+            <div className="absolute bottom-3 left-1/2 z-[1000] flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-background/90 px-2.5 py-1 text-[11px] font-medium shadow-sm backdrop-blur">
               <span className={view === "map" ? "text-foreground" : "text-muted-foreground"}>Karte</span>
               <span className="text-border">·</span>
               <span className={view === "photo" ? "text-foreground" : "text-muted-foreground"}>Außenansicht</span>
@@ -53,7 +53,7 @@ export default function Location() {
               type="button"
               onClick={() => setView((v) => (v === "map" ? "photo" : "map"))}
               aria-label={view === "map" ? "Außenansicht zeigen" : "Karte zeigen"}
-              className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full border border-border bg-background/90 text-foreground shadow-sm backdrop-blur transition hover:border-primary hover:text-primary"
+              className="absolute right-3 top-3 z-[1000] flex h-9 w-9 items-center justify-center rounded-full border border-border bg-background/90 text-foreground shadow-sm backdrop-blur transition hover:border-primary hover:text-primary"
             >
               {view === "map" ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
             </button>
