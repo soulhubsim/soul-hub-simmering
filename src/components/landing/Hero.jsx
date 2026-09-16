@@ -33,7 +33,7 @@ export default function Hero() {
                 <a href="#kontakt">Führung anfragen <ArrowRight className="ml-1.5 h-4 w-4" /></a>
               </Button>
               <Button asChild size="lg" variant="outline" className="rounded-full border-border bg-transparent">
-                <a href="#r%C3%A4ume">Räume ansehen</a>
+                <a href="#lageplan">Räume ansehen</a>
               </Button>
             </div>
           </motion.div>

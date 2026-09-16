@@ -4,7 +4,7 @@ import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const LINKS = [
-  { label: "Räume", href: "#räume" },
+  { label: "Räume", href: "#lageplan" },
   { label: "Für wen", href: "#für-wen" },
   { label: "Community", href: "#community" },
   { label: "Ausstattung", href: "#ausstattung" },

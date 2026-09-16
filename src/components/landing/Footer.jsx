@@ -15,7 +15,7 @@ export default function Footer() {
         </div>
 
         <div className="flex flex-wrap gap-x-8 gap-y-3 text-sm text-muted-foreground">
-          <a href="#räume" className="hover:text-foreground">Räume</a>
+          <a href="#lageplan" className="hover:text-foreground">Räume</a>
           <a href="#für-wen" className="hover:text-foreground">Für wen</a>
           <a href="#community" className="hover:text-foreground">Community</a>
           <a href="#ausstattung" className="hover:text-foreground">Ausstattung</a>

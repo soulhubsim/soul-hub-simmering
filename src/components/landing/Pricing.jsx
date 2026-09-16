@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 const PLANS = [
   {
     name: "Sitzungsraum",
-    price: "ab 18€",
+    price: "ab 18 €",
     period: "/ Stunde",
     tagline: "Für einzelne Termine",
     features: ["Behandlungsraum nach Verfügbarkeit", "WLAN & Kaffee", "Küchenmitgliedschaft", "Terrassennutzung"],
@@ -13,7 +13,7 @@ const PLANS = [
   },
   {
     name: "Praxisraum fix",
-    price: "ab 189€",
+    price: "ab 189 €",
     period: "/ Monat",
     tagline: "Dein eigener Stammraum",
     features: ["Fixer Praxisraum", "Erweiterter Zugang", "Postannahme / Praxisadresse", "Bevorzugter Zugang zum Gruppenraum", "Community-Events"],
@@ -21,7 +21,7 @@ const PLANS = [
   },
   {
     name: "Gruppen- & Eventraum",
-    price: "27€",
+    price: "27 €",
     period: "/ Stunde",
     tagline: "Für Workshops & Vorträge",
     features: ["Bis zu 35 Personen", "Beamer & Flipchart", "Flexible Bestuhlung"],

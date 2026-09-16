@@ -43,7 +43,7 @@ export const ROOMS = [
     name: "Sprechzimmer 2 – Ruhiger Beratungsraum",
     pricing: SPRECH_PRICING,
     description:
-      "Ein ruhiger Raum, ideal für vertrauliche Einzelsitzungen in Therapie, Lebenssozialberatung und Coaching. Die natürliche, individuell gestaltbare Einrichtung schafft einen geschützten, warmen Rahmen für Gespräche.\n\nÜber die Glastür erreichst du direkt die Terrasse, um zwischen zwei Terminen kurz durchzuatmen.",
+      "Ein ruhiger Raum, ideal für vertrauliche Einzelsitzungen in Therapie, Lebens- und Sozialberatung und Coaching. Die natürliche, individuell gestaltbare Einrichtung schafft einen geschützten, warmen Rahmen für Gespräche.\n\nÜber die Glastür erreichst du direkt die Terrasse, um zwischen zwei Terminen kurz durchzuatmen.",
     photos: [
       "eb6e39fd5_IMG_0304.JPG",
       "1c55ce8af_IMG_0306.JPG",
@@ -100,7 +100,7 @@ export const ROOMS = [
     name: "Sprechzimmer 1 – Heller Beratungsraum",
     pricing: SPRECH_PRICING,
     description:
-      "Hell und ruhig – der ideale Rahmen für Einzelsitzungen in Therapie, Lebenssozialberatung und Coaching. Große Fenster lassen viel Tageslicht herein, über die Glastür erreichst du direkt die Terrasse für eine kurze Pause.\n\nOb Psychotherapie, Lebenssozialberatung, psychologische Beratung oder Coaching: Du gestaltest den Raum nach deinen Bedürfnissen – als ruhige Rückzugsoase für deine Kundschaft oder als klassisches Beratungszimmer.",
+      "Hell und ruhig – der ideale Rahmen für Einzelsitzungen in Therapie, Lebens- und Sozialberatung und Coaching. Große Fenster lassen viel Tageslicht herein, über die Glastür erreichst du direkt die Terrasse für eine kurze Pause.\n\nOb Psychotherapie, Lebens- und Sozialberatung, psychologische Beratung oder Coaching: Du gestaltest den Raum nach deinen Bedürfnissen – als ruhige Rückzugsoase für deine Kundschaft oder als klassisches Beratungszimmer.",
     photos: [
       "fd3cce301_IMG_0247.jpg",
       "3a8471ad7_IMG_0217.jpg",
@@ -143,7 +143,7 @@ export const ROOMS = [
     name: "Sprechzimmer 4 – Flexibler Beratungsraum",
     pricing: SPRECH_PRICING,
     description:
-      "Flexibel nutzbarer Raum mit langem Tisch, Sessel und zwei Arbeitsplätzen – ideal für Beratungssettings, Coaching oder kleinere Therapieformate.\n\nOb als offener Beratungsraum für Einzelsitzungen in Lebenssozialberatung und Therapiebegleitung oder für kleinere Behandlungssettings: Du richtest den Raum nach deinem Angebot aus.",
+      "Flexibel nutzbarer Raum mit langem Tisch, Sessel und zwei Arbeitsplätzen – ideal für Beratungssettings, Coaching oder kleinere Therapieformate.\n\nOb als offener Beratungsraum für Einzelsitzungen in Lebens- und Sozialberatung und Therapiebegleitung oder für kleinere Behandlungssettings: Du richtest den Raum nach deinem Angebot aus.",
     photos: ["8687c5c85_enhanced_image_102604.png"],
     coords: { x: 13, y: 73, w: 21, h: 24 },
   },
