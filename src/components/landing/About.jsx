@@ -18,7 +18,7 @@ const VALUES = [
 },
 {
   icon: HeartHandshake,
-  title: "Kolleg:innen statt Konkurrenz",
+  title: "Gemeinsamer Wachstum",
   text: "Ein Ort, an dem sich Therapeut:innen und Berater:innen kennenlernen, austauschen und gemeinsam wachsen – Kooperationen inklusive."
 },
 {
