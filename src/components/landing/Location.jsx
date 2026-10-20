@@ -62,17 +62,17 @@ export default function Location() {
           <div className="flex flex-col justify-center p-7 md:p-10">
             <div className="space-y-5">
               <div className="flex items-start gap-3">
-                <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-                <div>
-                  <div className="font-medium">Adresse</div>
-                  <div className="text-muted-foreground">Simmeringer Hauptstraße 56/6 · 1110 Wien</div>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
                 <User className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
                 <div>
                   <div className="font-medium">Betreiber</div>
                   <div className="text-muted-foreground">Gernot &bdquo;Geko Richter&ldquo; Klopcic</div>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+                <div>
+                  <div className="font-medium">Adresse</div>
+                  <div className="text-muted-foreground">Simmeringer Hauptstraße 56/6 · 1110 Wien</div>
                 </div>
               </div>
               <div className="flex items-start gap-3">
