@@ -209,6 +209,12 @@ export default function Buchen() {
             Wähle ein Sprechzimmer, sieh dir die Fotos an und ziehe im Kalender
             über freie Stunden – auch mehrere Tage und Räume in einer Buchung.
           </p>
+          <p className="mt-4 text-base text-muted-foreground">
+            Zahle was du nutzt.{" "}
+            <Link to="/#preise" className="font-medium text-primary underline-offset-4 hover:underline">
+              Zur Preisliste
+            </Link>
+          </p>
         </div>
 
         <RoomPicker rooms={BOOKABLE} value={roomId} onSelect={setRoomId} />
