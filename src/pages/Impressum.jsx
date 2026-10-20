@@ -39,7 +39,7 @@ export default function Impressum() {
             <h2 className="font-body text-2xl font-semibold">Kontakt</h2>
             <div className="mt-4 space-y-1 leading-relaxed text-muted-foreground">
               <div>E-Mail: <a href="mailto:office@soulhubsimmering.at" className="text-primary underline-offset-4 hover:underline">office@soulhubsimmering.at</a></div>
-              <div>Telefon: [bitte ergänzen]</div>
+              <div>Telefon: <a href="tel:+436604367530" className="text-primary underline-offset-4 hover:underline">+43 660 436 75 30</a></div>
             </div>
           </section>
 
