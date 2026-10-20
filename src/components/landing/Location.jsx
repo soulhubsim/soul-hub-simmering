@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { MapPin, Clock, Train, Footprints, ExternalLink, ChevronLeft, ChevronRight } from "lucide-react";
+import { MapPin, Clock, Train, Footprints, ExternalLink, ChevronLeft, ChevronRight, User, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Image } from "@/components/ui/image";
 import RouteMap from "@/components/landing/RouteMap";
@@ -69,10 +69,26 @@ export default function Location() {
                 </div>
               </div>
               <div className="flex items-start gap-3">
+                <User className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+                <div>
+                  <div className="font-medium">Betreiber</div>
+                  <div className="text-muted-foreground">Gernot &bdquo;Geko Richter&ldquo; Klopcic</div>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
                 <Clock className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
                 <div>
                   <div className="font-medium">Öffnungszeiten</div>
                   <div className="text-muted-foreground">Mo–Fr 8–20 Uhr · fixe und flexible Praxisräume jederzeit buchbar</div>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <Phone className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+                <div>
+                  <div className="font-medium">Telefon</div>
+                  <div className="text-muted-foreground">
+                    <a href="tel:+436604367530" className="text-primary underline-offset-4 hover:underline">+43 660 436 75 30</a>
+                  </div>
                 </div>
               </div>
               <div className="flex items-start gap-3">
