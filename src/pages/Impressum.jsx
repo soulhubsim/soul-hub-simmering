@@ -47,8 +47,7 @@ export default function Impressum() {
             <h2 className="font-body text-2xl font-semibold">Unternehmensgegenstand</h2>
             <p className="mt-4 leading-relaxed text-muted-foreground">
               Vermietung von Praxis-, Behandlungs- und Beratungsräumen sowie
-              Veranstaltungsräumen in Wien. Sofern vorhanden: UID-Nummer und
-              Firmenbuchnummer bitte ergänzen.
+              Veranstaltungsräumen in Wien.
             </p>
           </section>
 
