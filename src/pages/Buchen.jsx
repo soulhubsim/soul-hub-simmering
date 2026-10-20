@@ -211,7 +211,7 @@ export default function Buchen() {
           </p>
           <p className="mt-4 text-base text-muted-foreground">
             Zahle was du nutzt.{" "}
-            <Link to="/#preise" className="font-medium text-primary underline-offset-4 hover:underline">
+            <Link to="/preisliste" className="font-medium text-primary underline-offset-4 hover:underline">
               Zur Preisliste
             </Link>
           </p>
