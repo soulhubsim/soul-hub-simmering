@@ -12,6 +12,19 @@ import {
 } from "@/components/ui/carousel";
 import PriceList from "@/components/booking/PriceList";
 
+// Eigene Farbtöne je Raum – Gang, Küche & Eingang bleiben im Standard-Akzent.
+const TILE_COLORS = {
+  buero1: "border-emerald-400/60 bg-emerald-400/20 hover:bg-emerald-400/30",
+  buero2: "border-amber-400/60 bg-amber-400/20 hover:bg-amber-400/30",
+  buero3: "border-violet-400/60 bg-violet-400/20 hover:bg-violet-400/30",
+  buero4: "border-cyan-400/60 bg-cyan-400/20 hover:bg-cyan-400/30",
+  meeting: "border-orange-400/60 bg-orange-400/20 hover:bg-orange-400/30",
+  terrasse: "border-lime-500/60 bg-lime-400/20 hover:bg-lime-400/30",
+  damenwc: "border-pink-400/60 bg-pink-400/25 hover:bg-pink-400/35",
+  herrenwc: "border-blue-400/60 bg-blue-400/25 hover:bg-blue-400/35",
+};
+const DEFAULT_TILE = "border-accent/60 bg-accent/15 hover:bg-accent/30";
+
 export default function FloorPlan() {
   const navigate = useNavigate();
   const [hovered, setHovered] = useState(null);
@@ -80,9 +93,9 @@ export default function FloorPlan() {
                       width: `${c.w}%`,
                       height: `${c.h}%`,
                     }}
-                    className={`absolute flex items-center justify-center rounded-xl border-2 border-accent/60 bg-accent/15 p-1 text-center transition-colors ${
-                      interactive ? "cursor-pointer hover:bg-accent/30" : "cursor-default"
-                    }`}
+                    className={`absolute flex items-center justify-center rounded-xl border-2 p-1 text-center transition-colors ${
+                      TILE_COLORS[room.id] || DEFAULT_TILE
+                    } ${interactive ? "cursor-pointer" : "cursor-default"}`}
                     onMouseEnter={() => {
                       if (interactive) {
                         handleEnter(room.id);
