@@ -56,6 +56,7 @@ export default function Buchen() {
   const [success, setSuccess] = useState("");
   const [multi, setMulti] = useState([]);
 
+  const activeRoom = BOOKABLE.find((r) => r.id === roomId) || BOOKABLE[0];
   const weekStartISO = toISO(weekStart);
 
   const fetchWeek = async (ws) => {
@@ -199,17 +200,17 @@ export default function Buchen() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-5 py-12 md:py-16">
+      <main className="mx-auto max-w-7xl px-5 py-10 md:py-12">
         <div className="max-w-2xl">
           <p className="text-sm font-semibold uppercase tracking-widest text-primary">Buchung</p>
-          <h1 className="mt-3 font-body text-4xl leading-tight tracking-tight md:text-5xl text-balance">
+          <h1 className="mt-2 font-body text-3xl leading-tight tracking-tight md:text-4xl text-balance">
             Sprechzimmer für dein Setting sichern.
           </h1>
-          <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
-            Wähle ein Sprechzimmer, sieh dir die Fotos an und ziehe im Kalender
-            über freie Stunden – auch mehrere Tage und Räume in einer Buchung.
+          <p className="mt-3 text-base leading-relaxed text-muted-foreground md:text-lg">
+            Wähle ein Sprechzimmer, sieh dir kurz die Fotos an und ziehe im
+            Kalender über freie Stunden – auch mehrere Tage in einer Buchung.
           </p>
-          <p className="mt-4 text-base text-muted-foreground">
+          <p className="mt-3 text-base text-muted-foreground">
             Zahle was du nutzt.{" "}
             <Link to="/preisliste" className="font-medium text-primary underline-offset-4 hover:underline">
               Zur Preisliste
@@ -220,12 +221,11 @@ export default function Buchen() {
         <RoomPicker rooms={BOOKABLE} value={roomId} onSelect={setRoomId} />
 
         <BookingCalendar
-          rooms={BOOKABLE}
+          room={activeRoom}
           weekStart={weekStart}
           selectedDate={selectedDate}
           weekBookings={weekBookings}
           loading={loadingWeek}
-          mode="multi"
           multiSelections={multi}
           onPrevWeek={onPrevWeek}
           onNextWeek={onNextWeek}
@@ -233,7 +233,7 @@ export default function Buchen() {
           onAddSelection={addSelection}
         />
 
-        <div className="mt-12">
+        <div className="mt-8">
           <MultiSummary
             selections={multi}
             onRemove={removeSelection}
