@@ -137,6 +137,9 @@ export default function BookingCalendar({
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-sm bg-secondary" /> belegt
           </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-sm bg-primary" /> gewählt
+          </span>
           {loading && <Loader2 className="h-4 w-4 animate-spin" />}
         </div>
       </div>
@@ -246,9 +249,16 @@ export default function BookingCalendar({
                 return (
                   <div
                     key={h}
-                    className="h-12 flex-1 rounded-md bg-primary/80"
+                    className="flex h-12 flex-1 flex-col items-center justify-center rounded-md bg-primary text-primary-foreground"
                     title={`${own.start}:00–${own.end}:00 gewählt`}
-                  />
+                  >
+                    <span className="text-[11px] font-semibold leading-none">
+                      {String(h).padStart(2, "0")}:00
+                    </span>
+                    <span className="mt-0.5 text-[9px] leading-none opacity-85">
+                      gewählt
+                    </span>
+                  </div>
                 );
               }
               const sel = inDrag(h);
