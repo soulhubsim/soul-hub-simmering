@@ -47,7 +47,6 @@ const BOOKABLE = [
 export default function Buchen() {
   const todayISO = toISO(new Date());
   const [roomId, setRoomId] = useState(BOOKABLE[0].id);
-  const [selectedDate, setSelectedDate] = useState(todayISO);
   const [weekStart, setWeekStart] = useState(mondayOf(todayISO));
   const [weekBookings, setWeekBookings] = useState([]);
   const [loadingWeek, setLoadingWeek] = useState(false);
@@ -172,17 +171,8 @@ export default function Buchen() {
     setSubmitting(false);
   };
 
-  const onSelectDate = (ds) => setSelectedDate(ds);
-  const onPrevWeek = () => {
-    const nw = addDays(weekStart, -7);
-    setWeekStart(nw);
-    setSelectedDate(toISO(nw));
-  };
-  const onNextWeek = () => {
-    const nw = addDays(weekStart, 7);
-    setWeekStart(nw);
-    setSelectedDate(toISO(nw));
-  };
+  const onPrevWeek = () => setWeekStart(addDays(weekStart, -7));
+  const onNextWeek = () => setWeekStart(addDays(weekStart, 7));
 
   return (
     <div className="min-h-screen bg-background">
@@ -223,13 +213,11 @@ export default function Buchen() {
         <BookingCalendar
           room={activeRoom}
           weekStart={weekStart}
-          selectedDate={selectedDate}
           weekBookings={weekBookings}
           loading={loadingWeek}
           multiSelections={multi}
           onPrevWeek={onPrevWeek}
           onNextWeek={onNextWeek}
-          onSelectDate={onSelectDate}
           onAddSelection={addSelection}
         />
 
