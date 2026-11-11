@@ -42,6 +42,16 @@ export default function MultiSummary({
           Noch keine Auswahlen. Ziehe im Kalender über freie Stunden, um mehrere
           Termine über mehrere Tage zu sammeln.
         </p>
+        {success && (
+          <div className="mt-4 flex items-center justify-center gap-3 rounded-xl bg-primary/10 p-4 text-sm font-medium text-primary">
+            <CheckCircle2 className="h-5 w-5 shrink-0" /> {success}
+          </div>
+        )}
+        {error && (
+          <div className="mt-4 rounded-xl bg-destructive/10 p-4 text-sm font-medium text-destructive">
+            {error}
+          </div>
+        )}
       </motion.div>
     );
   }
@@ -119,12 +129,16 @@ export default function MultiSummary({
       >
         {submitting ? (
           <>
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Wird gebucht …
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Zahlung wird
+            vorbereitet …
           </>
         ) : (
-          <>Auswahl buchen</>
+          <>Weiter zur Zahlung</>
         )}
       </Button>
+      <p className="mt-2 text-xs text-muted-foreground">
+        Sichere Zahlung über Stripe – Kartenzahlung, Apple Pay und Google Pay.
+      </p>
     </motion.div>
   );
 }

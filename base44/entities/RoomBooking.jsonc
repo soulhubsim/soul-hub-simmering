@@ -26,11 +26,25 @@
     "status": {
       "type": "string",
       "enum": [
+        "pending",
         "confirmed",
         "cancelled"
       ],
-      "default": "confirmed",
+      "enumColors": [
+        "yellow",
+        "green",
+        "red"
+      ],
+      "default": "pending",
       "title": "Status"
+    },
+    "amount": {
+      "type": "number",
+      "title": "Betrag (Cent)"
+    },
+    "checkout_session_id": {
+      "type": "string",
+      "title": "Stripe Checkout ID"
     },
     "notes": {
       "type": "string",

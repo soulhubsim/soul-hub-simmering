@@ -63,7 +63,7 @@ export default function Buchen() {
     const results = await Promise.all(
       days.map((d) =>
         base44.entities.RoomBooking.filter(
-          { date: d, status: "confirmed" },
+          { date: d, status: { $in: ["pending", "confirmed"] } },
           "-created_date",
           200
         )
@@ -128,48 +128,59 @@ export default function Buchen() {
     setError("");
     setSuccess("");
     if (multi.length === 0) return;
+
+    // Stripe Checkout muss als eigene Seite öffnen – im Vorschau-Frame
+    // daher synchron im Klick, damit Pop-up-Blocker die Aktion zulassen.
+    const isFramed = window.self !== window.top;
+    const checkoutTab = isFramed ? window.open("", "_blank") : null;
+    if (isFramed && !checkoutTab) {
+      setError("Bitte erlaube Pop-ups in deinem Browser, um zur Zahlung zu gelangen.");
+      return;
+    }
+    if (checkoutTab) checkoutTab.opener = null;
+
     setSubmitting(true);
     try {
-      for (const m of multi) {
-        const existing = await base44.entities.RoomBooking.filter(
-          { date: m.date, room_id: m.room_id, status: "confirmed" },
-          "-created_date",
-          200
-        );
-        const ms = toNum(m.start);
-        const me = toNum(m.end);
-        const conflict = existing.some((b) => {
-          const bs = toNum((b.start_time || "").slice(0, 2));
-          const be = toNum((b.end_time || "").slice(0, 2));
-          return ms < be && bs < me;
-        });
-        if (conflict) {
-          setError(
-            `${m.room_label} am ${fmtDate(m.date)} ${m.start}:00–${m.end}:00 ist nicht mehr frei.`
-          );
-          setSubmitting(false);
-          return;
-        }
-      }
-      const records = multi.map((m) => ({
-        room_id: m.room_id,
-        room_name: m.room_label,
-        date: m.date,
-        start_time: m.start,
-        end_time: m.end,
-        status: "confirmed",
-        notes: "Mehrfachbuchung",
-      }));
-      await base44.entities.RoomBooking.bulkCreate(records);
-      setSuccess(`${records.length} Buchung(en) bestätigt! Wir freuen uns auf dich.`);
+      const res = await base44.functions.invoke("createBookingCheckout", {
+        slots: multi.map((m) => ({
+          room_id: m.room_id,
+          date: m.date,
+          start: toNum(m.start),
+          end: toNum(m.end),
+        })),
+      });
+      const url = res.data?.url;
+      if (!url) throw new Error("Keine Zahlungsseite erhalten.");
       setMulti([]);
-      const w = await fetchWeek(weekStart);
-      setWeekBookings(w);
+      if (checkoutTab) checkoutTab.location.replace(url);
+      else window.location.assign(url);
     } catch (err) {
-      setError("Beim Speichern ist etwas schiefgelaufen. Bitte versuche es erneut.");
+      checkoutTab?.close();
+      setError(
+        err?.response?.data?.error ||
+          "Die Zahlung konnte nicht gestartet werden. Bitte versuche es erneut."
+      );
     }
     setSubmitting(false);
   };
+
+  // Rückkehr von Stripe auswerten (Erfolg / Abbruch)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const state = params.get("checkout");
+    if (!state) return;
+    if (state === "success") {
+      setSuccess(
+        "Zahlung erfolgreich – deine Buchung ist bestätigt. Wir freuen uns auf dich!"
+      );
+    } else if (state === "cancelled") {
+      setError("Die Zahlung wurde abgebrochen. Es wurde nichts gebucht.");
+    }
+    const url = new URL(window.location.href);
+    url.searchParams.delete("checkout");
+    url.searchParams.delete("session_id");
+    window.history.replaceState({}, "", url.toString());
+  }, []);
 
   const onPrevWeek = () => setWeekStart(addDays(weekStart, -7));
   const onNextWeek = () => setWeekStart(addDays(weekStart, 7));
